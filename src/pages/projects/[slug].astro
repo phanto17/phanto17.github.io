@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECTS, type ProjectEntry } from '../../data/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: PROJECTS[(index + 1) % PROJECTS.length],
+    },
+  }));
+}
+
+interface Props {
+  project: ProjectEntry;
+  nextProject: ProjectEntry;
+}
+
+const { project, nextProject } = Astro.props;
+const mediaList =
+  project.screenshots.length > 0
+    ? project.screenshots
+    : [
+        {
+          src: project.coverImage,
+          alt: `${project.title} system architecture diagram`,
+          caption: `${project.title} — verified Unity VR component & ScriptableObject data flow.`,
+        },
+      ];
+const formatRich = (s: string) =>
+  s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+---
+
+<BaseLayout
+  title={`${project.title} — Tymoteusz Jaskólski`}
+  description={project.tagline}
+  activeNav={project.category === 'game' ? 'projects' : 'other'}
+>
+  <article class="subpage-wrap">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href={project.category === 'game' ? '/#projects' : '/#other'} class="vhs-link">
+          ← Back to {project.category === 'game' ? 'Projects' : 'Other & Tools'}
+        </a>
+        <span>{project.tapeCode} // {project.status}</span>
+      </div>
+
+      <header style="margin-bottom: 1.5rem;">
+        <div class="section-label"><strong>[ {project.tapeCode} · CASE STUDY ]</strong></div>
+        <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.8vw, 2.8rem); margin-top: 0.35rem;">
+          {project.title}
+        </h1>
+        <p style="margin: 0.55rem 0 0; color: var(--text-muted); font-size: 1.05rem; max-width: 72ch;">
+          {project.tagline}
+        </p>
+      </header>
+
+      <!-- Wireframe Top Grid: Left = Gameplay / Media Stage, Right = Quick Facts -->
+      <div class="subpage-top-grid">
+        <div class="gameplay-stage">
+          <div class="stage-main" id="stage-open-lightbox" role="button" tabindex="0" aria-label="Open full-size screenshot">
+            <img id="stage-active-img" src={mediaList[0].src} alt={mediaList[0].alt} />
+          </div>
+          <div class="stage-caption">
+            <span id="stage-active-caption">{mediaList[0].caption}</span>
+            <span>Click to enlarge ⤢</span>
+          </div>
+          {mediaList.length > 1 && (
+            <div class="stage-thumbs" role="tablist" aria-label="Project screenshots">
+              {mediaList.map((shot, idx) => (
+                <button
+                  type="button"
+                  class={`thumb-btn ${idx === 0 ? 'is-active' : ''}`}
+                  data-src={shot.src}
+                  data-alt={shot.alt}
+                  data-caption={shot.caption}
+                  aria-label={`View screenshot ${idx + 1}`}
+                >
+                  <img src={shot.src} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside class="facts-panel" aria-label="Quick Facts">
+          <div>
+            <h2 class="facts-heading">[ QUICK FACTS ]</h2>
+            <dl class="facts-list">
+              <div class="fact-row">
+                <dt>Title</dt>
+                <dd>{project.title}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Genre</dt>
+                <dd>{project.genre}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Team Size</dt>
+                <dd>{project.team}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>My Role</dt>
+                <dd>{project.role}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Timeframe</dt>
+                <dd>{project.timeframe}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Platform</dt>
+                <dd>{project.platform}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Verification</dt>
+                <dd>{project.testMetric}</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Tools</dt>
+                <dd>{project.engineAndTools.join(' · ')}</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Wireframe Centered Primary Action Button (itch.io / GitHub) -->
+      <div class="subpage-cta-bar">
+        {project.itchUrl && (
+          <a href={project.itchUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Play on itch.io ↗
+          </a>
+        )}
+        {project.githubUrl && (
+          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class="btn">
+            View Source on GitHub ↗
+          </a>
+        )}
+        {project.releasesUrl && (
+          <a href={project.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Download Releases (v1.2.0) ↗
+          </a>
+        )}
+      </div>
+
+      <!-- Wireframe Overview Bar ("skrótowo o grze") -->
+      <section class="overview-bar">
+        <h2>[ OVERVIEW ]</h2>
+        <p set:html={formatRich(project.overview)} />
+      </section>
+
+      <!-- Wireframe Breakdown Sections ("mój wkład / z czego jesteśmy dumni / czego się nauczyliśmy / przykłady") -->
+      <div class="breakdown-grid">
+        <section class="breakdown-card full">
+          <h3>[ 01 · MY CONTRIBUTION ]</h3>
+          <ul>
+            {project.contribution.map((point) => (
+              <li set:html={formatRich(point)} />
+            ))}
+          </ul>
+        </section>
+
+        <section class="breakdown-card">
+          <h3>[ 02 · WHAT I AM PROUD OF ]</h3>
+          <ul>
+            {project.proudOf.map((point) => (
+              <li set:html={formatRich(point)} />
+            ))}
+          </ul>
+        </section>
+
+        <section class="breakdown-card">
+          <h3>[ 03 · WHAT I LEARNED ]</h3>
+          <ul>
+            {project.learned.map((point) => (
+              <li set:html={formatRich(point)} />
+            ))}
+          </ul>
+        </section>
+
+        {mediaList.length > 0 && (
+          <section class="breakdown-card full">
+            <h3>[ 04 · VISUALS &amp; EXAMPLES ]</h3>
+            <div class="gallery-grid">
+              {mediaList.map((shot) => (
+                <button
+                  type="button"
+                  class="gallery-item"
+                  data-lightbox-src={shot.src}
+                  data-lightbox-alt={shot.alt}
+                  data-lightbox-cap={shot.caption}
+                >
+                  <figure style="margin: 0;">
+                    <img src={shot.src} alt={shot.alt} loading="lazy" />
+                    <figcaption>{shot.caption}</figcaption>
+                  </figure>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {project.aiDisclosure && (
+        <aside class="ai-note" aria-label="AI Workflow Disclosure">
+          <strong>[ DISCLOSURE ]</strong> {project.aiDisclosure}
+        </aside>
+      )}
+
+      <div class="next-tape-bar">
+        <a href="/" class="btn btn-sm">← All Projects</a>
+        <a href={`/projects/${nextProject.slug}/`} class="btn btn-sm">
+          Next Tape ({nextProject.tapeCode}): {nextProject.title} →
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- Lightbox Dialog -->
+  <dialog class="crt-dialog lightbox-dialog" id="lightbox-dialog" aria-label="Screenshot preview">
+    <div class="dialog-head">
+      <h2 class="dialog-title">[ MEDIA PREVIEW ]</h2>
+      <button type="button" class="dialog-close" id="lightbox-close">ESC / CLOSE</button>
+    </div>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </dialog>
+
+  <script is:inline>
+    (function () {
+      var activeImg = document.getElementById('stage-active-img');
+      var activeCap = document.getElementById('stage-active-caption');
+      var thumbs = document.querySelectorAll('.thumb-btn');
+      var openStage = document.getElementById('stage-open-lightbox');
+
+      var lb = document.getElementById('lightbox-dialog');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbCap = document.getElementById('lightbox-cap');
+      var lbClose = document.getElementById('lightbox-close');
+
+      function openLightbox(src, alt, cap) {
+        if (!lb || !lbImg || !lbCap) return;
+        lbImg.src = src;
+        lbImg.alt = alt || '';
+        lbCap.textContent = cap || '';
+        lb.showModal();
+      }
+
+      thumbs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          thumbs.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          if (activeImg) {
+            activeImg.src = btn.getAttribute('data-src') || '';
+            activeImg.alt = btn.getAttribute('data-alt') || '';
+          }
+          if (activeCap) {
+            activeCap.textContent = btn.getAttribute('data-caption') || '';
+          }
+        });
+      });
+
+      if (openStage && activeImg) {
+        openStage.addEventListener('click', function () {
+          openLightbox(activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
+        });
+        openStage.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          openLightbox(
+            el.getAttribute('data-lightbox-src'),
+            el.getAttribute('data-lightbox-alt'),
+            el.getAttribute('data-lightbox-cap')
+          );
+        });
+      });
+
+      if (lbClose && lb) {
+        lbClose.addEventListener('click', function () { lb.close(); });
+        lb.addEventListener('click', function (e) {
+          if (e.target === lb) lb.close();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

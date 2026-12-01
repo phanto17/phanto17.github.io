@@ -1,0 +1,219 @@
+---
+import { SITE, EXPERIENCE, OTHER_ITEMS } from '../data/site';
+import { HOME_PROJECTS, PROJECTS } from '../data/projects';
+
+const clean = (s: string) => s.replaceAll('**', '').replaceAll('*', '').replaceAll('\u0060', '');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Portfolio Documentation — {SITE.name}</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 11mm 12mm 12mm;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #161616;
+        background: #ffffff;
+        font-size: 9.2pt;
+        line-height: 1.4;
+      }
+      .page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+      .doc-header {
+        border-bottom: 2px solid #161616;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .kicker {
+        font-family: monospace;
+        font-size: 8.5pt;
+        text-transform: uppercase;
+        color: #b91c1c;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      h1 { margin: 4px 0 0; font-size: 20pt; }
+      h2 { margin: 16px 0 8px; font-size: 13pt; border-bottom: 1px solid #d4d4d4; padding-bottom: 4px; }
+      h3 { margin: 10px 0 4px; font-size: 11pt; }
+      p { margin: 0 0 8px; }
+      ul { margin: 4px 0 10px; padding-left: 18px; }
+      li { margin-bottom: 3px; }
+      .meta-box {
+        background: #f5f5f4;
+        border: 1px solid #d4d4d4;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .card {
+        border: 1px solid #d4d4d4;
+        padding: 10px 12px;
+        break-inside: avoid;
+      }
+      .shots {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .shots img {
+        width: 100%;
+        height: 82px;
+        object-fit: cover;
+        border: 1px solid #d4d4d4;
+      }
+      .url {
+        font-family: monospace;
+        font-size: 8.8pt;
+        color: #333;
+      }
+      .facts-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 12px;
+        font-size: 9.4pt;
+      }
+      .facts-table th, .facts-table td {
+        border: 1px solid #d4d4d4;
+        padding: 5px 8px;
+        text-align: left;
+      }
+      .facts-table th {
+        width: 130px;
+        background: #f5f5f4;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="doc-header">
+      <div>
+        <div class="kicker">Portfolio Documentation · Zadanie 2</div>
+        <h1>{SITE.name} — {SITE.title}</h1>
+        <div class="url">Live URL: https://phanto17.github.io/</div>
+      </div>
+      <div style="text-align: right; font-size: 9pt;">
+        <div>{SITE.email}</div>
+        <div>github.com/phanto17 · phanto-official.itch.io</div>
+      </div>
+    </header>
+
+    <section class="meta-box">
+      <div class="kicker">[ 01 · About Me ]</div>
+      <p style="margin-top: 4px;"><strong>{SITE.title}</strong> ({SITE.location} · {SITE.education}). {SITE.heroPitch}</p>
+      <p style="margin: 0;"><strong>Core Stack:</strong> {SITE.coreSkills.join(' · ')}</p>
+    </section>
+
+    <section>
+      <h2>[ 02 · Industry &amp; Event Experience ]</h2>
+      <div class="grid-2">
+        {EXPERIENCE.map((exp) => (
+          <div class="card">
+            <h3>{exp.organization} — {exp.role}</h3>
+            <p class="url">{exp.period} · {exp.location} · {exp.type}</p>
+            <p>{exp.shortDescription}</p>
+            <ul>
+              {exp.whatIDid.map((d) => <li>{d}</li>)}
+            </ul>
+            <p><strong>Learned:</strong> {exp.whatILearned.join(' ')}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>[ 03 · Playable Projects Overview ]</h2>
+      <ul>
+        {HOME_PROJECTS.map((p) => (
+          <li>
+            <strong>{p.title}</strong> ({p.genre}, {p.platform}) — <code>/projects/{p.slug}/</code> — {p.itchUrl}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>[ 04 · Other Tools, VR &amp; Team Work ]</h2>
+      <div class="grid-2">
+        {OTHER_ITEMS.map((o) => (
+          <div class="card">
+            <div class="kicker">{o.category} · {o.period}</div>
+            <h3>{o.title}</h3>
+            <p>{o.description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {PROJECTS.map((project) => (
+      <article class="page-break">
+        <div class="doc-header">
+          <div>
+            <div class="kicker">{project.tapeCode} · Subpage Case Study</div>
+            <h1>{project.title}</h1>
+            <div class="url">https://phanto17.github.io/projects/{project.slug}/</div>
+          </div>
+          {project.itchUrl && <div class="url">itch.io: {project.itchUrl}</div>}
+        </div>
+
+        <table class="facts-table">
+          <tbody>
+            <tr><th>Genre</th><td>{project.genre}</td><th>Team Size</th><td>{project.team}</td></tr>
+            <tr><th>My Role</th><td>{project.role}</td><th>Timeframe</th><td>{project.timeframe}</td></tr>
+            <tr><th>Platform</th><td>{project.platform}</td><th>Verification</th><td>{project.testMetric}</td></tr>
+            <tr><th>Tools</th><td colspan="3">{project.engineAndTools.join(' · ')}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="meta-box">
+          <strong>Overview:</strong> {clean(project.overview)}
+        </div>
+
+        <h3>My Contribution</h3>
+        <ul>
+          {project.contribution.map((c) => <li>{clean(c)}</li>)}
+        </ul>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Engineering Highlights</h3>
+            <ul>
+              {project.proudOf.map((p) => <li>{clean(p)}</li>)}
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What I Learned</h3>
+            <ul>
+              {project.learned.map((l) => <li>{clean(l)}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        {project.screenshots.length > 0 && (
+          <div class="shots">
+            {project.screenshots.slice(0, 4).map((s) => (
+              <img src={s.src} alt={s.alt} />
+            ))}
+          </div>
+        )}
+      </article>
+    ))}
+  </body>
+</html>

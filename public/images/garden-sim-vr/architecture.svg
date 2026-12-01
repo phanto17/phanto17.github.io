@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Garden Simulator VR Economy, Growth and Pest System Architecture">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#22211e" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff3131"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b2aeab"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="600" fill="#111111"/>
+  <rect width="960" height="600" fill="url(#grid)"/>
+  <rect x="20" y="20" width="920" height="560" fill="none" stroke="#2c2b28" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="20" y="20" width="920" height="44" fill="#181816" stroke="#2c2b28" stroke-width="1"/>
+  <circle cx="44" cy="42" r="5" fill="#ff3131"/>
+  <text x="60" y="47" fill="#fcf8ef" font-family="monospace" font-size="14" font-weight="700">GARDEN_SIM_VR // SYSTEM ARCHITECTURE (UNITY 2022.3 LTS · OPENXR · XRI 3.0)</text>
+  <text x="920" y="47" text-anchor="end" fill="#b2aeab" font-family="monospace" font-size="12">CH-07</text>
+
+  <!-- Data Layer -->
+  <rect x="52" y="92" width="248" height="122" fill="#171715" stroke="#ff3131" stroke-width="1.5"/>
+  <text x="68" y="116" fill="#ff3131" font-family="monospace" font-size="11">[ SCRIPTABLE OBJECT DATA ]</text>
+  <text x="68" y="142" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">ItemDefinition &amp; ShopCatalog</text>
+  <text x="68" y="166" fill="#b2aeab" font-family="monospace" font-size="12">• buyPrice / sellPrice / isSeed</text>
+  <text x="68" y="185" fill="#b2aeab" font-family="monospace" font-size="12">• worldPrefab (counter spawn)</text>
+  <text x="68" y="204" fill="#b2aeab" font-family="monospace" font-size="12">• plantPrefab (GrowBox seed)</text>
+
+  <!-- Inventory Core -->
+  <rect x="356" y="92" width="248" height="122" fill="#201f1d" stroke="#46443f" stroke-width="1.5"/>
+  <text x="372" y="116" fill="#ff3131" font-family="monospace" font-size="11">[ SINGLE SOURCE OF TRUTH ]</text>
+  <text x="372" y="142" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">Inventory &amp; Coins</text>
+  <text x="372" y="166" fill="#b2aeab" font-family="monospace" font-size="12">• Add / Remove / Buy / Sell</text>
+  <text x="372" y="185" fill="#b2aeab" font-family="monospace" font-size="12">• event Action OnChanged</text>
+  <text x="372" y="204" fill="#b2aeab" font-family="monospace" font-size="12">• InventoryPanelUI &amp; SlotUI</text>
+
+  <!-- Vendor -->
+  <rect x="660" y="92" width="248" height="122" fill="#171715" stroke="#46443f" stroke-width="1.5"/>
+  <text x="676" y="116" fill="#ff3131" font-family="monospace" font-size="11">[ VR SHOPKEEPER ]</text>
+  <text x="676" y="142" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">Vendor &amp; ShopPanelUI</text>
+  <text x="676" y="166" fill="#b2aeab" font-family="monospace" font-size="12">• XRBaseInteractable toggle</text>
+  <text x="676" y="185" fill="#b2aeab" font-family="monospace" font-size="12">• autoCloseDistance check</text>
+  <text x="676" y="204" fill="#b2aeab" font-family="monospace" font-size="12">• Spawns seeds + CollectOnGrab</text>
+
+  <!-- Arrows top row -->
+  <line x1="300" y1="153" x2="352" y2="153" stroke="#ff3131" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="656" y1="153" x2="608" y2="153" stroke="#ff3131" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Planting & Growth -->
+  <rect x="52" y="274" width="404" height="136" fill="#171715" stroke="#46443f" stroke-width="1.5"/>
+  <text x="68" y="298" fill="#ff3131" font-family="monospace" font-size="11">[ SEED, CROP &amp; MUSHROOM LIFECYCLE ]</text>
+  <text x="68" y="324" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">PlantingSocket · PlantGrowth · WildMushroomSpawner</text>
+  <text x="68" y="348" fill="#b2aeab" font-family="monospace" font-size="12">• Multi-stage GrowthStage[] gated by GrowthCondition ("planted", watered)</text>
+  <text x="68" y="368" fill="#b2aeab" font-family="monospace" font-size="12">• Kinematic physics freeze during underground-to-surface lerp transitions</text>
+  <text x="68" y="388" fill="#b2aeab" font-family="monospace" font-size="12">• WildMushroomSpawner: raycasted meadow spawns + minSpacing replenishment</text>
+
+  <!-- Pest Infestation -->
+  <rect x="504" y="274" width="404" height="136" fill="#171715" stroke="#46443f" stroke-width="1.5"/>
+  <text x="520" y="298" fill="#ff3131" font-family="monospace" font-size="11">[ HAZARD &amp; CLEANUP LOOP ]</text>
+  <text x="520" y="324" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">PestInfestation · BugSwarmVisual · TrashCan</text>
+  <text x="520" y="348" fill="#b2aeab" font-family="monospace" font-size="12">• Rolls periodic infestation chance after plant reaches watered stage</text>
+  <text x="520" y="368" fill="#b2aeab" font-family="monospace" font-size="12">• World-space countdown ring + VR "Clear Bugs" button stops death timer</text>
+  <text x="520" y="388" fill="#b2aeab" font-family="monospace" font-size="12">• Neglected plants swap to deadPrefab; TrashCan disposes held-free debris</text>
+
+  <!-- Harvest & Crate Deposit -->
+  <rect x="52" y="458" width="856" height="96" fill="#201f1d" stroke="#ff3131" stroke-width="1.5"/>
+  <text x="68" y="482" fill="#ff3131" font-family="monospace" font-size="11">[ HARVEST &amp; CRATE DEPOSIT → INVENTORY ]</text>
+  <text x="68" y="508" fill="#fcf8ef" font-family="sans-serif" font-size="16" font-weight="700">FruitCluster · FruitGrab · ProduceItemRef · CrateDeposit</text>
+  <text x="68" y="532" fill="#b2aeab" font-family="monospace" font-size="12">• Physics.OverlapBox scans crate volume on Deposit button press, skipping XRGrabInteractable.isSelected items</text>
+
+  <!-- Connecting vertical arrows -->
+  <line x1="254" y1="214" x2="254" y2="270" stroke="#b2aeab" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+  <line x1="456" y1="342" x2="500" y2="342" stroke="#b2aeab" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+  <line x1="254" y1="410" x2="254" y2="454" stroke="#ff3131" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 908 506 L 928 506 L 928 153 L 610 153" fill="none" stroke="#ff3131" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,169 @@
+---
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'projects' | 'other';
+  noindex?: boolean;
+}
+
+const {
+  title = SITE.siteTitle,
+  description = SITE.description,
+  activeNav = 'home',
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phanto17.github.io' : 'https://phanto17.github.io').toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content="https://phanto17.github.io/images/barrowlight/cover.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline>
+      try {
+        if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
+        if (localStorage.getItem('crt') === '1') document.documentElement.classList.add('crt');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="grain-overlay" aria-hidden="true"></div>
+    <div class="crt-scanlines" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-mark vhs-glitch" aria-label="Home — Tymoteusz Jaskólski">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>PHANTO17 // GAMEPLAY</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="/#about" aria-current={activeNav === 'home' ? 'page' : undefined}>About</a>
+          <a href="/#experience">Experience</a>
+          <a href="/#projects" aria-current={activeNav === 'projects' ? 'page' : undefined}>Projects</a>
+          <a href="/#other" aria-current={activeNav === 'other' ? 'page' : undefined}>Other</a>
+          <a href="/#contact">Contact</a>
+          <a href={SITE.cvPath} class="nav-cv-btn" download="Tymoteusz_Jaskolski_CV.pdf" target="_blank" rel="noopener">
+            CV.PDF ↓
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="container">
+        <div class="footer-top">
+          <div>
+            <div class="section-label"><strong>[ 05 · CONTACT &amp; CV ]</strong></div>
+            <p style="margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.92rem;">
+              Open to Junior Gameplay Programmer / Unity C# roles &amp; internships — {SITE.location}.
+            </p>
+          </div>
+          <div class="footer-links">
+            <a href={`mailto:${SITE.email}`} class="vhs-link vhs-glitch">{SITE.email}</a>
+            <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">GitHub ↗</a>
+            <a href={SITE.itchUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">itch.io ↗</a>
+            <a href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">YouTube ↗</a>
+            <a href={SITE.cvPath} download="Tymoteusz_Jaskolski_CV.pdf" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              Download CV (PDF)
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 {SITE.name} ({SITE.handle}) · {SITE.education}</span>
+          <div class="footer-toggles">
+            <span id="broadcast-clock" aria-label="Local time in Poznań">--:-- CET</span>
+            <button type="button" class="toggle-btn" id="toggle-bw" aria-pressed="false">B&amp;W [OFF]</button>
+            <button type="button" class="toggle-btn" id="toggle-crt" aria-pressed="false">CRT [OFF]</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var bwBtn = document.getElementById('toggle-bw');
+        var crtBtn = document.getElementById('toggle-crt');
+        var clockEl = document.getElementById('broadcast-clock');
+
+        function syncLabels() {
+          var isBw = document.documentElement.classList.contains('bw');
+          var isCrt = document.documentElement.classList.contains('crt');
+          if (bwBtn) {
+            bwBtn.textContent = isBw ? 'B&W [ON]' : 'B&W [OFF]';
+            bwBtn.setAttribute('aria-pressed', String(isBw));
+          }
+          if (crtBtn) {
+            crtBtn.textContent = isCrt ? 'CRT [ON]' : 'CRT [OFF]';
+            crtBtn.setAttribute('aria-pressed', String(isCrt));
+          }
+        }
+
+        if (bwBtn) {
+          bwBtn.addEventListener('click', function () {
+            document.documentElement.classList.toggle('bw');
+            try {
+              localStorage.setItem('bw', document.documentElement.classList.contains('bw') ? '1' : '0');
+            } catch (e) {}
+            syncLabels();
+          });
+        }
+
+        if (crtBtn) {
+          crtBtn.addEventListener('click', function () {
+            document.documentElement.classList.toggle('crt');
+            try {
+              localStorage.setItem('crt', document.documentElement.classList.contains('crt') ? '1' : '0');
+            } catch (e) {}
+            syncLabels();
+          });
+        }
+
+        function updateClock() {
+          if (!clockEl) return;
+          try {
+            var now = new Date();
+            var formatted = new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Europe/Warsaw',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: false,
+            }).format(now);
+            clockEl.textContent = formatted + ' PL';
+          } catch (e) {}
+        }
+
+        syncLabels();
+        updateClock();
+        setInterval(updateClock, 1000);
+      })();
+    </script>
+  </body>
+</html>

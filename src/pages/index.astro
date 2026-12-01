@@ -1,0 +1,343 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, EXPERIENCE, OTHER_ITEMS } from '../data/site';
+import { HOME_PROJECTS } from '../data/projects';
+
+const otherModalData = Object.fromEntries(
+  OTHER_ITEMS.filter((item) => item.modalDetails).map((item) => [
+    item.id,
+    {
+      title: item.title,
+      subtitle: `${item.period} · ${item.subtitle}`,
+      team: item.modalDetails!.team,
+      role: item.modalDetails!.role,
+      highlights: item.modalDetails!.highlights,
+      tags: item.tags,
+    },
+  ])
+);
+
+const expModalData = Object.fromEntries(
+  EXPERIENCE.map((exp) => [
+    exp.id,
+    {
+      title: `${exp.organization} — ${exp.role}`,
+      subtitle: `${exp.period} · ${exp.location} · ${exp.type}`,
+      team: exp.team,
+      whatIDid: exp.whatIDid,
+      whatILearned: exp.whatILearned,
+      tools: exp.tools,
+    },
+  ])
+);
+---
+
+<BaseLayout activeNav="home">
+  <!-- 1. HERO / ABOUT ME -->
+  <section class="hero" id="about">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-kicker">
+          <span>[ 01 · ABOUT ME ]</span>
+          <span>// {SITE.title}</span>
+        </div>
+        <h1 class="hero-name">{SITE.name}</h1>
+        <p class="hero-pitch">
+          <strong>{SITE.title}</strong> based in {SITE.location}, studying{' '}
+          <strong>Game Development (BSc)</strong> at Collegium Da Vinci.{' '}
+          {SITE.heroPitch}
+        </p>
+
+        <ul class="tag-list hero-meta-strip" aria-label="Core technical stack">
+          {SITE.coreSkills.map((skill, idx) => (
+            <li class={`tag ${idx < 3 ? 'tag-accent' : ''}`}>{skill}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Top-right quick contact & Download CV box (per wireframe) -->
+      <aside class="contact-box" aria-label="Contact links and resume download">
+        <h2 class="contact-box-title">[ DIRECT CONTACT &amp; CV ]</h2>
+        <ul class="contact-links-list">
+          <li>
+            <a href={`mailto:${SITE.email}`} class="vhs-glitch">
+              <span>Email</span>
+              <span>{SITE.email}</span>
+            </a>
+          </li>
+          <li>
+            <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="vhs-glitch">
+              <span>GitHub</span>
+              <span>github.com/phanto17 ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={SITE.itchUrl} target="_blank" rel="noopener noreferrer" class="vhs-glitch">
+              <span>itch.io</span>
+              <span>phanto-official.itch.io ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer" class="vhs-glitch">
+              <span>YouTube</span>
+              <span>@phanto.official ↗</span>
+            </a>
+          </li>
+        </ul>
+        <a
+          href={SITE.cvPath}
+          download="Tymoteusz_Jaskolski_CV.pdf"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-primary cv-download-full"
+        >
+          Download CV (PDF) ↓
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. EXPERIENCE (Adjacent / GameDev-related per wireframe & assignment) -->
+  <section class="section" id="experience">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-label"><strong>[ 02 · EXPERIENCE ]</strong></div>
+          <h2 class="section-title">Industry &amp; Event Experience</h2>
+        </div>
+        <span class="section-hint">Click READ MORE for team context &amp; takeaways</span>
+      </div>
+
+      <div class="exp-grid">
+        {EXPERIENCE.map((exp) => (
+          <article class="exp-card">
+            <div>
+              <div class="exp-card-top">
+                <div class="exp-logo" aria-hidden="true">{exp.monogram}</div>
+                <div>
+                  <h3 class="exp-role">{exp.organization}</h3>
+                  <p class="exp-org">
+                    {exp.role} · {exp.period} · {exp.location}
+                  </p>
+                </div>
+              </div>
+              <p class="exp-summary" style="margin-top: 1rem;">{exp.shortDescription}</p>
+            </div>
+
+            <div class="exp-card-foot">
+              <ul class="tag-list">
+                {exp.tools.slice(0, 3).map((tool) => (
+                  <li class="tag">{tool}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-open-exp={exp.id}
+              >
+                Read More
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PLAYABLE PROJECTS (5 itch.io projects matching wireframe horizontal card layout) -->
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-label"><strong>[ 03 · PRIVATE &amp; PASSION PROJECTS ]</strong></div>
+          <h2 class="section-title">Playable Games &amp; Technical Breakdowns</h2>
+        </div>
+        <span class="section-hint">5 playable builds on itch.io · dedicated case study per project</span>
+      </div>
+
+      <div class="projects-stack">
+        {HOME_PROJECTS.map((project) => (
+          <article class="project-row">
+            <a href={`/projects/${project.slug}/`} class="project-media-link" aria-label={`Inspect ${project.title} breakdown`}>
+              <img src={project.coverImage} alt={`${project.title} gameplay cover`} loading="lazy" />
+              <span class="tape-badge">{project.tapeCode}</span>
+              <span class="platform-badge">{project.platform}</span>
+            </a>
+
+            <div class="project-body">
+              <div>
+                <div class="project-head">
+                  <h3 class="project-title">
+                    <a href={`/projects/${project.slug}/`} class="vhs-glitch">{project.title}</a>
+                  </h3>
+                  <span class="project-meta-line">{project.genre} · {project.timeframe}</span>
+                </div>
+
+                <p class="project-desc">{project.shortSummary}</p>
+
+                <ul class="project-highlights">
+                  {project.homeHighlights.map((item) => (
+                    <li set:html={item.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+                  ))}
+                </ul>
+              </div>
+
+              <div class="project-actions">
+                <ul class="tag-list">
+                  {project.engineAndTools.slice(0, 4).map((tool) => (
+                    <li class="tag">{tool}</li>
+                  ))}
+                </ul>
+
+                <div class="project-cta-group">
+                  {project.itchUrl && (
+                    <a
+                      href={project.itchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-sm"
+                    >
+                      Play on itch.io ↗
+                    </a>
+                  )}
+                  <a href={`/projects/${project.slug}/`} class="btn btn-primary btn-sm">
+                    Read More →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. OTHER (Tools, VR, Team Prototypes & Content) -->
+  <section class="section" id="other">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-label"><strong>[ 04 · OTHER · TOOLS · TEAMWORK ]</strong></div>
+          <h2 class="section-title">Open-Source Tooling, VR &amp; Team Projects</h2>
+        </div>
+        <span class="section-hint">Engineering tools, VR systems, multiplayer prototypes &amp; essays</span>
+      </div>
+
+      <div class="other-grid">
+        {OTHER_ITEMS.map((item) => (
+          <article class={`other-card ${item.featured ? 'featured' : ''}`}>
+            {item.featured && item.image && (
+              <a href={item.href} class="other-featured-media" aria-label={`View ${item.title} case study`}>
+                <img src={item.image} alt={`${item.title} screenshot`} loading="lazy" />
+              </a>
+            )}
+
+            <div class={item.featured ? 'other-featured-body' : ''} style={!item.featured ? 'display:contents' : ''}>
+              <div>
+                <div class="other-cat">{item.category} · {item.period}</div>
+                <h3 class="other-title">{item.title}</h3>
+                <p style="margin: 0.15rem 0 0; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">
+                  {item.subtitle}
+                </p>
+                <p class="other-desc">{item.description}</p>
+              </div>
+
+              <div class="other-foot">
+                <ul class="tag-list">
+                  {item.tags.map((t) => (
+                    <li class="tag">{t}</li>
+                  ))}
+                </ul>
+
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                    class={`btn btn-sm ${item.featured ? 'btn-primary' : ''}`}
+                  >
+                    {item.ctaLabel} {item.external ? '↗' : '→'}
+                  </a>
+                ) : (
+                  <button type="button" class="btn btn-sm" data-open-other={item.id}>
+                    {item.ctaLabel}
+                  </button>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Native accessible dialog for Experience & Other Details -->
+  <dialog class="crt-dialog" id="detail-dialog" aria-labelledby="detail-dialog-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="detail-dialog-kicker">[ DETAILS ]</h2>
+      <button type="button" class="dialog-close" id="detail-dialog-close" aria-label="Close dialog">ESC / CLOSE</button>
+    </div>
+    <div class="dialog-body" id="detail-dialog-body"></div>
+  </dialog>
+
+  <script is:inline define:vars={{ expModalData, otherModalData }}>
+    (function () {
+      var dialog = document.getElementById('detail-dialog');
+      var body = document.getElementById('detail-dialog-body');
+      var kicker = document.getElementById('detail-dialog-kicker');
+      var closeBtn = document.getElementById('detail-dialog-close');
+
+      if (!dialog || !body || !kicker) return;
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      document.querySelectorAll('[data-open-exp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-open-exp');
+          var item = expModalData[key];
+          if (!item) return;
+          kicker.textContent = '[ EXPERIENCE BREAKDOWN ]';
+          body.innerHTML =
+            '<h3 id="detail-dialog-title">' + esc(item.title) + '</h3>' +
+            '<p class="dialog-sub">' + esc(item.subtitle) + '</p>' +
+            '<div class="dialog-section-label">Team Context</div>' +
+            '<p style="margin:0;color:var(--text-muted);font-size:0.94rem;">' + esc(item.team) + '</p>' +
+            '<div class="dialog-section-label">What I Did</div>' +
+            '<ul>' + item.whatIDid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            '<div class="dialog-section-label">What I Learned</div>' +
+            '<ul>' + item.whatILearned.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+          dialog.showModal();
+        });
+      });
+
+      document.querySelectorAll('[data-open-other]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-open-other');
+          var item = otherModalData[key];
+          if (!item) return;
+          kicker.textContent = '[ PROJECT DETAILS ]';
+          body.innerHTML =
+            '<h3 id="detail-dialog-title">' + esc(item.title) + '</h3>' +
+            '<p class="dialog-sub">' + esc(item.subtitle) + '</p>' +
+            '<div class="dialog-section-label">Team &amp; Role</div>' +
+            '<p style="margin:0;color:var(--text-muted);font-size:0.94rem;">' + esc(item.role) + ' — ' + esc(item.team) + '</p>' +
+            '<div class="dialog-section-label">My Contribution</div>' +
+            '<ul>' + item.highlights.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+          dialog.showModal();
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () { dialog.close(); });
+      }
+      dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+    })();
+  </script>
+</BaseLayout>
