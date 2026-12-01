@@ -27,16 +27,17 @@ const expModalData = Object.fromEntries(
       whatIDid: exp.whatIDid,
       whatILearned: exp.whatILearned,
       tools: exp.tools,
+      links: exp.links || [],
     },
   ])
 );
 ---
 
-<BaseLayout activeNav="home">
+<BaseLayout activeNav="home" isHome={true}>
   <!-- 1. HERO / ABOUT ME -->
   <section class="hero" id="about">
     <div class="container hero-grid">
-      <div>
+      <div class="reveal">
         <div class="hero-kicker">
           <span>[ 01 · ABOUT ME ]</span>
           <span>// {SITE.title}</span>
@@ -48,6 +49,14 @@ const expModalData = Object.fromEntries(
           {SITE.heroPitch}
         </p>
 
+        <div class="hero-jam-highlight">
+          <span>★</span>
+          <span>
+            <strong>{SITE.jamBadge}</strong> —{' '}
+            <a href={SITE.jamProjectHref}>See Jam Entry →</a>
+          </span>
+        </div>
+
         <ul class="tag-list hero-meta-strip" aria-label="Core technical stack">
           {SITE.coreSkills.map((skill, idx) => (
             <li class={`tag ${idx < 3 ? 'tag-accent' : ''}`}>{skill}</li>
@@ -55,8 +64,8 @@ const expModalData = Object.fromEntries(
         </ul>
       </div>
 
-      <!-- Top-right quick contact & Download CV box (per wireframe) -->
-      <aside class="contact-box" aria-label="Contact links and resume download">
+      <!-- Top-right quick contact & Download CV box -->
+      <aside class="contact-box reveal" style="--reveal-delay: 90ms" aria-label="Contact links and resume download">
         <h2 class="contact-box-title">[ DIRECT CONTACT &amp; CV ]</h2>
         <ul class="contact-links-list">
           <li>
@@ -97,10 +106,10 @@ const expModalData = Object.fromEntries(
     </div>
   </section>
 
-  <!-- 2. EXPERIENCE (Adjacent / GameDev-related per wireframe & assignment) -->
+  <!-- 2. EXPERIENCE -->
   <section class="section" id="experience">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
         <div>
           <div class="section-label"><strong>[ 02 · EXPERIENCE ]</strong></div>
           <h2 class="section-title">Industry &amp; Event Experience</h2>
@@ -109,8 +118,8 @@ const expModalData = Object.fromEntries(
       </div>
 
       <div class="exp-grid">
-        {EXPERIENCE.map((exp) => (
-          <article class="exp-card">
+        {EXPERIENCE.map((exp, idx) => (
+          <article class="exp-card reveal" style={`--reveal-delay: ${idx * 80}ms`}>
             <div>
               <div class="exp-card-top">
                 <div class="exp-logo" aria-hidden="true">{exp.monogram}</div>
@@ -122,19 +131,25 @@ const expModalData = Object.fromEntries(
                 </div>
               </div>
               <p class="exp-summary" style="margin-top: 1rem;">{exp.shortDescription}</p>
+
+              {exp.links && exp.links.length > 0 && (
+                <div class="exp-inline-links" aria-label="Taskscape projects and tools">
+                  {exp.links.map((lnk) => (
+                    <a href={lnk.url} target="_blank" rel="noopener noreferrer">
+                      {lnk.label} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div class="exp-card-foot">
               <ul class="tag-list">
-                {exp.tools.slice(0, 3).map((tool) => (
+                {exp.tools.slice(0, 4).map((tool) => (
                   <li class="tag">{tool}</li>
                 ))}
               </ul>
-              <button
-                type="button"
-                class="btn btn-sm"
-                data-open-exp={exp.id}
-              >
+              <button type="button" class="btn btn-sm" data-open-exp={exp.id}>
                 Read More
               </button>
             </div>
@@ -144,10 +159,10 @@ const expModalData = Object.fromEntries(
     </div>
   </section>
 
-  <!-- 3. PLAYABLE PROJECTS (5 itch.io projects matching wireframe horizontal card layout) -->
+  <!-- 3. PLAYABLE PROJECTS -->
   <section class="section" id="projects">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
         <div>
           <div class="section-label"><strong>[ 03 · PRIVATE &amp; PASSION PROJECTS ]</strong></div>
           <h2 class="section-title">Playable Games &amp; Technical Breakdowns</h2>
@@ -156,9 +171,14 @@ const expModalData = Object.fromEntries(
       </div>
 
       <div class="projects-stack">
-        {HOME_PROJECTS.map((project) => (
-          <article class="project-row">
-            <a href={`/projects/${project.slug}/`} class="project-media-link" aria-label={`Inspect ${project.title} breakdown`}>
+        {HOME_PROJECTS.map((project, idx) => (
+          <article class="project-row reveal" style={`--reveal-delay: ${Math.min(idx * 65, 220)}ms`}>
+            <a
+              href={`/projects/${project.slug}/`}
+              class="project-media-link"
+              style={`--bg-img: url('${project.coverImage}')`}
+              aria-label={`Inspect ${project.title} breakdown`}
+            >
               <img src={project.coverImage} alt={`${project.title} gameplay cover`} loading="lazy" />
               <span class="tape-badge">{project.tapeCode}</span>
               <span class="platform-badge">{project.platform}</span>
@@ -184,8 +204,10 @@ const expModalData = Object.fromEntries(
 
               <div class="project-actions">
                 <ul class="tag-list">
-                  {project.engineAndTools.slice(0, 4).map((tool) => (
-                    <li class="tag">{tool}</li>
+                  {project.engineAndTools.slice(0, 4).map((tool, tIdx) => (
+                    <li class={`tag ${project.slug === 'please-take-a-number' && tIdx === 0 ? 'tag-accent' : ''}`}>
+                      {tool}
+                    </li>
                   ))}
                 </ul>
 
@@ -215,7 +237,7 @@ const expModalData = Object.fromEntries(
   <!-- 4. OTHER (Tools, VR, Team Prototypes & Content) -->
   <section class="section" id="other">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
         <div>
           <div class="section-label"><strong>[ 04 · OTHER · TOOLS · TEAMWORK ]</strong></div>
           <h2 class="section-title">Open-Source Tooling, VR &amp; Team Projects</h2>
@@ -224,10 +246,18 @@ const expModalData = Object.fromEntries(
       </div>
 
       <div class="other-grid">
-        {OTHER_ITEMS.map((item) => (
-          <article class={`other-card ${item.featured ? 'featured' : ''}`}>
+        {OTHER_ITEMS.map((item, idx) => (
+          <article
+            class={`other-card reveal ${item.featured ? 'featured' : ''}`}
+            style={`--reveal-delay: ${Math.min(idx * 65, 220)}ms`}
+          >
             {item.featured && item.image && (
-              <a href={item.href} class="other-featured-media" aria-label={`View ${item.title} case study`}>
+              <a
+                href={item.href}
+                class="other-featured-media"
+                style={`--bg-img: url('${item.image}')`}
+                aria-label={`View ${item.title} case study`}
+              >
                 <img src={item.image} alt={`${item.title} screenshot`} loading="lazy" />
               </a>
             )}
@@ -271,6 +301,65 @@ const expModalData = Object.fromEntries(
     </div>
   </section>
 
+  <!-- 5. CONTACT SECTION (Full-sized section matching scale of Experience/Projects/Other) -->
+  <section class="section contact-section" id="contact">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <div class="section-label"><strong>[ 05 · CONTACT &amp; RESUME ]</strong></div>
+          <h2 class="section-title">Get in Touch</h2>
+        </div>
+        <span class="section-hint">Available for Junior Gameplay Programmer / Unity C# roles</span>
+      </div>
+
+      <div class="contact-section-grid">
+        <div class="contact-pitch-card reveal">
+          <div>
+            <h3>Let’s build reliable, great-feeling gameplay systems together.</h3>
+            <p>
+              I am looking for Junior Gameplay Programmer or Unity / C# Developer opportunities (remote or in Poznań).
+              Happy to walk through any repository, test suite, or WebGL prototype on a call.
+            </p>
+          </div>
+          <ul class="contact-meta-list">
+            <li>• Location: {SITE.location} (Open to Remote / Hybrid)</li>
+            <li>• Education: {SITE.education}</li>
+            <li>• Languages: {SITE.languages}</li>
+          </ul>
+        </div>
+
+        <div class="contact-channels reveal" style="--reveal-delay: 80ms">
+          <a href={`mailto:${SITE.email}`} class="channel-card">
+            <span class="channel-label">[ EMAIL ]</span>
+            <span class="channel-value">{SITE.email} ↗</span>
+          </a>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="channel-card">
+            <span class="channel-label">[ GITHUB ]</span>
+            <span class="channel-value">github.com/phanto17 ↗</span>
+          </a>
+          <a href={SITE.itchUrl} target="_blank" rel="noopener noreferrer" class="channel-card">
+            <span class="channel-label">[ ITCH.IO ]</span>
+            <span class="channel-value">phanto-official.itch.io ↗</span>
+          </a>
+          <a href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer" class="channel-card">
+            <span class="channel-label">[ YOUTUBE ]</span>
+            <span class="channel-value">@phanto.official ↗</span>
+          </a>
+          <a
+            href={SITE.cvPath}
+            download="Tymoteusz_Jaskolski_CV.pdf"
+            target="_blank"
+            rel="noopener"
+            class="contact-cv-banner"
+          >
+            <span>Download Updated CV (1-Page PDF)</span>
+            <span>Tymoteusz_Jaskolski_CV.pdf ↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Native accessible dialog for Experience & Other Details -->
   <dialog class="crt-dialog" id="detail-dialog" aria-labelledby="detail-dialog-title">
     <div class="dialog-head">
@@ -293,7 +382,8 @@ const expModalData = Object.fromEntries(
         return String(str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       document.querySelectorAll('[data-open-exp]').forEach(function (btn) {
@@ -302,6 +392,18 @@ const expModalData = Object.fromEntries(
           var item = expModalData[key];
           if (!item) return;
           kicker.textContent = '[ EXPERIENCE BREAKDOWN ]';
+          var linksHtml = '';
+          if (item.links && item.links.length > 0) {
+            linksHtml =
+              '<div class="dialog-section-label">Sites &amp; Tools</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:0.45rem 0.9rem;font-family:var(--font-mono);font-size:0.82rem;">' +
+              item.links
+                .map(function (l) {
+                  return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
+                })
+                .join('') +
+              '</div>';
+          }
           body.innerHTML =
             '<h3 id="detail-dialog-title">' + esc(item.title) + '</h3>' +
             '<p class="dialog-sub">' + esc(item.subtitle) + '</p>' +
@@ -310,7 +412,8 @@ const expModalData = Object.fromEntries(
             '<div class="dialog-section-label">What I Did</div>' +
             '<ul>' + item.whatIDid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
             '<div class="dialog-section-label">What I Learned</div>' +
-            '<ul>' + item.whatILearned.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+            '<ul>' + item.whatILearned.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            linksHtml;
           dialog.showModal();
         });
       });

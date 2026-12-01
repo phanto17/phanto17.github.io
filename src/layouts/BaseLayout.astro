@@ -7,6 +7,7 @@ interface Props {
   description?: string;
   activeNav?: 'home' | 'projects' | 'other';
   noindex?: boolean;
+  isHome?: boolean;
 }
 
 const {
@@ -14,9 +15,10 @@ const {
   description = SITE.description,
   activeNav = 'home',
   noindex = false,
+  isHome = false,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phanto17.github.io' : 'https://phanto17.github.io').toString();
+const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').toString();
 ---
 
 <!doctype html>
@@ -41,15 +43,25 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phant
     <meta name="twitter:description" content={description} />
 
     <script is:inline>
-      try {
-        if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
-        if (localStorage.getItem('crt') === '1') document.documentElement.classList.add('crt');
-      } catch (e) {}
+      (function () {
+        document.documentElement.classList.add('js-ready');
+        try {
+          if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body>
+    <div class="page-transition-bar" aria-hidden="true"></div>
     <div class="grain-overlay" aria-hidden="true"></div>
-    <div class="crt-scanlines" aria-hidden="true"></div>
+
+    <!-- Pinned right-edge scroll percentage tracker -->
+    <aside class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-track">
+        <div class="scroll-track-fill" id="scroll-track-fill"></div>
+        <span class="scroll-thumb-label" id="scroll-thumb-label">0%</span>
+      </div>
+    </aside>
 
     <header class="site-header">
       <div class="container header-inner">
@@ -59,11 +71,11 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phant
         </a>
 
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a href="/#about" aria-current={activeNav === 'home' ? 'page' : undefined}>About</a>
-          <a href="/#experience">Experience</a>
-          <a href="/#projects" aria-current={activeNav === 'projects' ? 'page' : undefined}>Projects</a>
-          <a href="/#other" aria-current={activeNav === 'other' ? 'page' : undefined}>Other</a>
-          <a href="/#contact">Contact</a>
+          <a href="/#about" data-nav-section="about" aria-current={activeNav === 'home' ? 'page' : undefined}>About</a>
+          <a href="/#experience" data-nav-section="experience">Experience</a>
+          <a href="/#projects" data-nav-section="projects" aria-current={activeNav === 'projects' ? 'page' : undefined}>Projects</a>
+          <a href="/#other" data-nav-section="other" aria-current={activeNav === 'other' ? 'page' : undefined}>Other</a>
+          <a href="/#contact" data-nav-section="contact">Contact</a>
           <a href={SITE.cvPath} class="nav-cv-btn" download="Tymoteusz_Jaskolski_CV.pdf" target="_blank" rel="noopener">
             CV.PDF ↓
           </a>
@@ -75,32 +87,13 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phant
       <slot />
     </main>
 
-    <footer class="site-footer" id="contact">
+    <footer class="site-footer" id={isHome ? undefined : 'contact'}>
       <div class="container">
-        <div class="footer-top">
-          <div>
-            <div class="section-label"><strong>[ 05 · CONTACT &amp; CV ]</strong></div>
-            <p style="margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.92rem;">
-              Open to Junior Gameplay Programmer / Unity C# roles &amp; internships — {SITE.location}.
-            </p>
-          </div>
-          <div class="footer-links">
-            <a href={`mailto:${SITE.email}`} class="vhs-link vhs-glitch">{SITE.email}</a>
-            <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">GitHub ↗</a>
-            <a href={SITE.itchUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">itch.io ↗</a>
-            <a href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer" class="vhs-link vhs-glitch">YouTube ↗</a>
-            <a href={SITE.cvPath} download="Tymoteusz_Jaskolski_CV.pdf" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-              Download CV (PDF)
-            </a>
-          </div>
-        </div>
-
-        <div class="footer-bottom">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
           <span>© 2026 {SITE.name} ({SITE.handle}) · {SITE.education}</span>
           <div class="footer-toggles">
-            <span id="broadcast-clock" aria-label="Local time in Poznań">--:-- CET</span>
+            <span id="broadcast-clock" aria-label="Local time in Poznań">--:-- PL</span>
             <button type="button" class="toggle-btn" id="toggle-bw" aria-pressed="false">B&amp;W [OFF]</button>
-            <button type="button" class="toggle-btn" id="toggle-crt" aria-pressed="false">CRT [OFF]</button>
           </div>
         </div>
       </div>
@@ -109,42 +102,31 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phant
     <script is:inline>
       (function () {
         var bwBtn = document.getElementById('toggle-bw');
-        var crtBtn = document.getElementById('toggle-crt');
         var clockEl = document.getElementById('broadcast-clock');
+        var fillEl = document.getElementById('scroll-track-fill');
+        var labelEl = document.getElementById('scroll-thumb-label');
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function syncLabels() {
+        // 1. B&W Toggle
+        function syncBwLabel() {
           var isBw = document.documentElement.classList.contains('bw');
-          var isCrt = document.documentElement.classList.contains('crt');
           if (bwBtn) {
             bwBtn.textContent = isBw ? 'B&W [ON]' : 'B&W [OFF]';
             bwBtn.setAttribute('aria-pressed', String(isBw));
           }
-          if (crtBtn) {
-            crtBtn.textContent = isCrt ? 'CRT [ON]' : 'CRT [OFF]';
-            crtBtn.setAttribute('aria-pressed', String(isCrt));
-          }
         }
-
         if (bwBtn) {
           bwBtn.addEventListener('click', function () {
             document.documentElement.classList.toggle('bw');
             try {
               localStorage.setItem('bw', document.documentElement.classList.contains('bw') ? '1' : '0');
             } catch (e) {}
-            syncLabels();
+            syncBwLabel();
           });
         }
+        syncBwLabel();
 
-        if (crtBtn) {
-          crtBtn.addEventListener('click', function () {
-            document.documentElement.classList.toggle('crt');
-            try {
-              localStorage.setItem('crt', document.documentElement.classList.contains('crt') ? '1' : '0');
-            } catch (e) {}
-            syncLabels();
-          });
-        }
-
+        // 2. Live Broadcast Clock
         function updateClock() {
           if (!clockEl) return;
           try {
@@ -159,10 +141,147 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.siteTitle ? 'https://phant
             clockEl.textContent = formatted + ' PL';
           } catch (e) {}
         }
-
-        syncLabels();
         updateClock();
         setInterval(updateClock, 1000);
+
+        // 3. Pinned Scroll Percentage (0% -> 100%)
+        var ticking = false;
+        function updateScrollProgress() {
+          ticking = false;
+          var docEl = document.documentElement;
+          var scrollTop = window.scrollY || docEl.scrollTop || 0;
+          var maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+          var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+          var rounded = Math.round(pct);
+
+          if (fillEl) fillEl.style.height = pct.toFixed(2) + '%';
+          if (labelEl) {
+            labelEl.style.top = pct.toFixed(2) + '%';
+            labelEl.style.transform = 'translateY(-' + pct.toFixed(2) + '%)';
+            labelEl.textContent = rounded + '%';
+          }
+        }
+        function onScrollOrResize() {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateScrollProgress);
+          }
+        }
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize, { passive: true });
+        updateScrollProgress();
+
+        // 4. Fade-In Scroll Reveal Observer
+        var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+        if (reveals.length > 0) {
+          if (!('IntersectionObserver' in window) || reducedMotion) {
+            reveals.forEach(function (el) { el.classList.add('is-visible'); });
+          } else {
+            var revealObserver = new IntersectionObserver(
+              function (entries, obs) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+            );
+            var revealAllVisible = function () {
+              reveals.forEach(function (el) {
+                if (el.classList.contains('is-visible')) return;
+                var rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 1.05) {
+                  el.classList.add('is-visible');
+                  revealObserver.unobserve(el);
+                }
+              });
+            };
+            revealAllVisible();
+            reveals.forEach(function (el) {
+              if (!el.classList.contains('is-visible')) revealObserver.observe(el);
+            });
+            window.addEventListener('scroll', revealAllVisible, { passive: true });
+            window.addEventListener('hashchange', revealAllVisible);
+          }
+        }
+
+        // 5. Smooth Anchor Scrolling & Active Section Tracking
+        var isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
+        var navSectionLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav-section]'));
+
+        function setActiveNav(sectionId) {
+          navSectionLinks.forEach(function (a) {
+            if (a.getAttribute('data-nav-section') === sectionId) {
+              a.setAttribute('aria-current', 'page');
+            } else {
+              a.removeAttribute('aria-current');
+            }
+          });
+        }
+
+        if (isHomePage && 'IntersectionObserver' in window) {
+          var sections = ['about', 'experience', 'projects', 'other', 'contact']
+            .map(function (id) { return document.getElementById(id); })
+            .filter(Boolean);
+
+          var navObserver = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  setActiveNav(entry.target.id);
+                }
+              });
+            },
+            { rootMargin: '-25% 0px -60% 0px', threshold: 0 }
+          );
+          sections.forEach(function (sec) { navObserver.observe(sec); });
+        }
+
+        document.addEventListener('click', function (e) {
+          var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!link) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          if (link.hasAttribute('download') || link.target === '_blank') return;
+
+          var href = link.getAttribute('href') || '';
+          if (href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+          var url;
+          try {
+            url = new URL(link.href, window.location.origin);
+          } catch (err) {
+            return;
+          }
+          if (url.origin !== window.location.origin) return;
+
+          // Smooth anchor scroll when already on the same pathname
+          if (url.pathname === window.location.pathname && url.hash) {
+            var targetEl = document.getElementById(url.hash.slice(1));
+            if (targetEl) {
+              e.preventDefault();
+              targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+              if (history.replaceState) history.replaceState(null, '', url.hash);
+              setActiveNav(targetEl.id);
+              return;
+            }
+          }
+
+          // Smooth minimalist transition when navigating to another internal page (e.g., project subpages)
+          if (!reducedMotion && (url.pathname !== window.location.pathname || !url.hash)) {
+            e.preventDefault();
+            document.body.classList.add('is-transitioning');
+            setTimeout(function () {
+              window.location.href = url.href;
+            }, 240);
+          }
+        });
+
+        window.addEventListener('pageshow', function () {
+          document.body.classList.remove('is-transitioning');
+          updateScrollProgress();
+        });
       })();
     </script>
   </body>

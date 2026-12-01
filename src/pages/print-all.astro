@@ -41,7 +41,7 @@ const clean = (s: string) => s.replaceAll('**', '').replaceAll('*', '').replaceA
         font-family: monospace;
         font-size: 8.5pt;
         text-transform: uppercase;
-        color: #b91c1c;
+        color: #2642b5;
         font-weight: 700;
         letter-spacing: 0.05em;
       }
@@ -76,7 +76,8 @@ const clean = (s: string) => s.replaceAll('**', '').replaceAll('*', '').replaceA
       .shots img {
         width: 100%;
         height: 82px;
-        object-fit: cover;
+        object-fit: contain;
+        background: #111111;
         border: 1px solid #d4d4d4;
       }
       .url {
@@ -118,6 +119,7 @@ const clean = (s: string) => s.replaceAll('**', '').replaceAll('*', '').replaceA
     <section class="meta-box">
       <div class="kicker">[ 01 · About Me ]</div>
       <p style="margin-top: 4px;"><strong>{SITE.title}</strong> ({SITE.location} · {SITE.education}). {SITE.heroPitch}</p>
+      <p style="margin: 4px 0;"><strong>Highlight:</strong> {SITE.jamBadge}</p>
       <p style="margin: 0;"><strong>Core Stack:</strong> {SITE.coreSkills.join(' · ')}</p>
     </section>
 

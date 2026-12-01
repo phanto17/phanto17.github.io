@@ -1,3 +1,8 @@
+export interface ExperienceLink {
+  label: string;
+  url: string;
+}
+
 export interface ExperienceItem {
   id: string;
   monogram: string;
@@ -11,6 +16,7 @@ export interface ExperienceItem {
   whatIDid: string[];
   whatILearned: string[];
   tools: string[];
+  links?: ExperienceLink[];
 }
 
 export interface OtherEntry {
@@ -51,6 +57,8 @@ export const SITE = {
   cvPath: '/Tymoteusz_Jaskolski_CV.pdf',
   heroPitch:
     'I build responsive, data-driven gameplay systems in Unity 6 and C# — from deterministic turn-based tactics and survival-horror mysteries to custom .NET engines and VR mechanics. Every playable project ships with automated test suites, clean architecture, and public builds.',
+  jamBadge: 'Participant — Official Unity Game Jam 2026 ("Lucky Number")',
+  jamProjectHref: '/projects/please-take-a-number/',
   coreSkills: [
     'Unity 6 (URP / WebGL)',
     'C# / .NET 10',
@@ -59,6 +67,7 @@ export const SITE = {
     'EditMode / PlayMode / xUnit Tests',
     'XR Interaction Toolkit (VR)',
     'Netcode for GameObjects',
+    'PHP & FTP Web Engineering',
     'Git / GitHub Actions CI',
   ],
 };
@@ -67,26 +76,35 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     id: 'taskscape',
     monogram: 'TS',
-    role: 'Intern (Web, Content & Product Operations)',
+    role: 'Intern (Web, Tooling & Product Operations)',
     organization: 'Taskscape Ltd',
     location: 'Remote',
     period: 'Jan 2026 – Present',
     type: 'Internship',
     shortDescription:
-      'Web maintenance, production of 50+ YouTube videos & Shorts, UI/UX audits, technical specs, and Git-based workflows on a remote VM.',
-    team: 'Remote cross-functional product & content team (TaskBeat & Azure DevOps workflow).',
+      'Developed PHP & WordPress sites (isv.pl, skillsdeck.ai, taskbeat.pl/com), managed FTP servers, reviewed & updated websites, contributed to C#/PHP tools (AzureExplorer, PeerSync, Pagecore), and produced 50+ YouTube videos.',
+    team: 'Remote cross-functional engineering & product team (TaskBeat, Azure DevOps, Git & FTP workflows).',
     whatIDid: [
-      'Maintained and updated WordPress websites using Git-based workflows on a remote virtual machine.',
+      'Developed and maintained PHP & WordPress websites including isv.pl, skillsdeck.ai, and taskbeat.pl / taskbeat.com.',
+      'Managed FTP servers, conducted website reviews, and implemented technical & UI/UX updates across live sites.',
+      'Contributed to the development of internal and open-source tools: AzureExplorer (C#), PeerSync (C# Windows peer-to-peer folder sync service), and Pagecore (PHP database-free CMS).',
       'Edited, packaged, and published 50+ YouTube videos and Shorts in DaVinci Resolve.',
-      'Planned and estimated engineering & content tasks in TaskBeat and Azure DevOps.',
-      'Authored technical specifications and conducted UI/UX audits across product interfaces.',
+      'Planned and estimated engineering & content tasks in TaskBeat and Azure DevOps; authored technical specifications and worked via Git on a remote VM.',
     ],
     whatILearned: [
+      'Maintaining production PHP websites, FTP deployments, and cross-project C# / PHP tooling inside a live company stack.',
       'Working reliably inside remote VM environments, structured Git branches, and issue trackers.',
-      'Breaking ambiguous requirements into clear technical specifications and accurate sprint estimates.',
-      'Maintaining steady shipping cadence across 50+ published media deliverables without dropping quality.',
+      'Breaking ambiguous requirements into clear technical specifications, UI/UX reviews, and accurate sprint estimates.',
     ],
-    tools: ['Git', 'Azure DevOps', 'TaskBeat', 'WordPress', 'DaVinci Resolve', 'UI/UX Audits'],
+    tools: ['PHP', 'C#', 'FTP', 'Git', 'Azure DevOps', 'TaskBeat', 'WordPress', 'DaVinci Resolve'],
+    links: [
+      { label: 'isv.pl', url: 'https://isv.pl' },
+      { label: 'skillsdeck.ai', url: 'https://skillsdeck.ai' },
+      { label: 'taskbeat.com', url: 'https://taskbeat.com' },
+      { label: 'AzureExplorer', url: 'https://github.com/taskscape/AzureExplorer' },
+      { label: 'PeerSync', url: 'https://github.com/taskscape/PeerSync' },
+      { label: 'Pagecore', url: 'https://github.com/taskscape/Pagecore' },
+    ],
   },
   {
     id: 'azs-cdv',

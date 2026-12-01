@@ -42,14 +42,14 @@ const formatRich = (s: string) =>
 >
   <article class="subpage-wrap">
     <div class="container">
-      <div class="breadcrumb">
+      <div class="breadcrumb reveal">
         <a href={project.category === 'game' ? '/#projects' : '/#other'} class="vhs-link">
           ← Back to {project.category === 'game' ? 'Projects' : 'Other & Tools'}
         </a>
         <span>{project.tapeCode} // {project.status}</span>
       </div>
 
-      <header style="margin-bottom: 1.5rem;">
+      <header class="reveal" style="margin-bottom: 1.5rem; --reveal-delay: 40ms;">
         <div class="section-label"><strong>[ {project.tapeCode} · CASE STUDY ]</strong></div>
         <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.8vw, 2.8rem); margin-top: 0.35rem;">
           {project.title}
@@ -59,8 +59,8 @@ const formatRich = (s: string) =>
         </p>
       </header>
 
-      <!-- Wireframe Top Grid: Left = Gameplay / Media Stage, Right = Quick Facts -->
-      <div class="subpage-top-grid">
+      <!-- Top Grid: Left = Media Stage, Right = Quick Facts -->
+      <div class="subpage-top-grid reveal" style="--reveal-delay: 90ms;">
         <div class="gameplay-stage">
           <div class="stage-main" id="stage-open-lightbox" role="button" tabindex="0" aria-label="Open full-size screenshot">
             <img id="stage-active-img" src={mediaList[0].src} alt={mediaList[0].alt} />
@@ -128,8 +128,8 @@ const formatRich = (s: string) =>
         </aside>
       </div>
 
-      <!-- Wireframe Centered Primary Action Button (itch.io / GitHub) -->
-      <div class="subpage-cta-bar">
+      <!-- Centered Primary Action Button -->
+      <div class="subpage-cta-bar reveal">
         {project.itchUrl && (
           <a href={project.itchUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             Play on itch.io ↗
@@ -147,15 +147,15 @@ const formatRich = (s: string) =>
         )}
       </div>
 
-      <!-- Wireframe Overview Bar ("skrótowo o grze") -->
-      <section class="overview-bar">
+      <!-- Overview Bar -->
+      <section class="overview-bar reveal">
         <h2>[ OVERVIEW ]</h2>
         <p set:html={formatRich(project.overview)} />
       </section>
 
-      <!-- Wireframe Breakdown Sections ("mój wkład / z czego jesteśmy dumni / czego się nauczyliśmy / przykłady") -->
+      <!-- Breakdown Sections -->
       <div class="breakdown-grid">
-        <section class="breakdown-card full">
+        <section class="breakdown-card full reveal">
           <h3>[ 01 · MY CONTRIBUTION ]</h3>
           <ul>
             {project.contribution.map((point) => (
@@ -164,7 +164,7 @@ const formatRich = (s: string) =>
           </ul>
         </section>
 
-        <section class="breakdown-card">
+        <section class="breakdown-card reveal">
           <h3>[ 02 · WHAT I AM PROUD OF ]</h3>
           <ul>
             {project.proudOf.map((point) => (
@@ -173,7 +173,7 @@ const formatRich = (s: string) =>
           </ul>
         </section>
 
-        <section class="breakdown-card">
+        <section class="breakdown-card reveal" style="--reveal-delay: 80ms;">
           <h3>[ 03 · WHAT I LEARNED ]</h3>
           <ul>
             {project.learned.map((point) => (
@@ -183,7 +183,7 @@ const formatRich = (s: string) =>
         </section>
 
         {mediaList.length > 0 && (
-          <section class="breakdown-card full">
+          <section class="breakdown-card full reveal">
             <h3>[ 04 · VISUALS &amp; EXAMPLES ]</h3>
             <div class="gallery-grid">
               {mediaList.map((shot) => (
@@ -206,12 +206,12 @@ const formatRich = (s: string) =>
       </div>
 
       {project.aiDisclosure && (
-        <aside class="ai-note" aria-label="AI Workflow Disclosure">
+        <aside class="ai-note reveal" aria-label="AI Workflow Disclosure">
           <strong>[ DISCLOSURE ]</strong> {project.aiDisclosure}
         </aside>
       )}
 
-      <div class="next-tape-bar">
+      <div class="next-tape-bar reveal">
         <a href="/" class="btn btn-sm">← All Projects</a>
         <a href={`/projects/${nextProject.slug}/`} class="btn btn-sm">
           Next Tape ({nextProject.tapeCode}): {nextProject.title} →
