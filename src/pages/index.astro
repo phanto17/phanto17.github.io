@@ -33,23 +33,23 @@ const expModalData = Object.fromEntries(
 );
 ---
 
-<BaseLayout activeNav="home" isHome={true}>
-  <!-- 1. HERO / ABOUT ME (Above-the-fold: immediately visible) -->
+<BaseLayout activeNav="home" isHome={true} expectId="contact">
+  <!-- 1. HERO / ABOUT ME (Above-the-fold: immediately visible; data-intro = one-time staggered entrance) -->
   <section class="hero" id="about">
     <div class="container hero-grid">
       <div>
-        <div class="hero-kicker">
+        <div class="hero-kicker" data-intro style="--i: 0">
           <span>[ 01 · ABOUT ME ]</span>
           <span>// {SITE.title}</span>
         </div>
-        <h1 class="hero-name">{SITE.name}</h1>
-        <p class="hero-pitch">
+        <h1 class="hero-name" data-intro style="--i: 1">{SITE.name}</h1>
+        <p class="hero-pitch" data-intro style="--i: 2">
           <strong>{SITE.title}</strong> based in {SITE.location}, studying{' '}
           <strong>Game Development (BSc)</strong> at Collegium Da Vinci.{' '}
           {SITE.heroPitch}
         </p>
 
-        <div class="hero-jam-highlight">
+        <div class="hero-jam-highlight" data-intro style="--i: 3">
           <span>★</span>
           <span>
             <strong>{SITE.jamBadge}</strong> —{' '}
@@ -57,7 +57,7 @@ const expModalData = Object.fromEntries(
           </span>
         </div>
 
-        <ul class="tag-list hero-meta-strip" aria-label="Core technical stack">
+        <ul class="tag-list hero-meta-strip" aria-label="Core technical stack" data-intro style="--i: 4">
           {SITE.coreSkills.map((skill, idx) => (
             <li class={`tag ${idx < 3 ? 'tag-accent' : ''}`}>{skill}</li>
           ))}
@@ -65,7 +65,7 @@ const expModalData = Object.fromEntries(
       </div>
 
       <!-- Top-right quick contact & Download CV box -->
-      <aside class="contact-box" aria-label="Contact links and resume download">
+      <aside class="contact-box" aria-label="Contact links and resume download" data-intro style="--i: 2">
         <h2 class="contact-box-title">[ DIRECT CONTACT &amp; CV ]</h2>
         <ul class="contact-links-list">
           <li>
@@ -119,7 +119,7 @@ const expModalData = Object.fromEntries(
 
       <div class="exp-grid">
         {EXPERIENCE.map((exp, idx) => (
-          <article class="exp-card reveal" style={`--reveal-delay: ${idx * 80}ms`}>
+          <article class="exp-card reveal">
             <div>
               <div class="exp-card-top">
                 <div class="exp-logo" aria-hidden="true">{exp.monogram}</div>
@@ -172,14 +172,14 @@ const expModalData = Object.fromEntries(
 
       <div class="projects-stack">
         {HOME_PROJECTS.map((project, idx) => (
-          <article class="project-row reveal" style={`--reveal-delay: ${Math.min(idx * 80, 240)}ms`}>
+          <article class="project-row reveal">
             <a
               href={`/projects/${project.slug}/`}
               class="project-media-link"
               style={`--bg-img: url('${project.coverImage}')`}
               aria-label={`Inspect ${project.title} breakdown`}
             >
-              <img src={project.coverImage} alt={`${project.title} gameplay cover`} loading="lazy" />
+              <img src={project.coverImage} alt={`${project.title} gameplay cover`} loading="lazy" data-cover={project.slug} />
               <span class="tape-badge">{project.tapeCode}</span>
               <span class="platform-badge">{project.platform}</span>
             </a>
@@ -247,10 +247,7 @@ const expModalData = Object.fromEntries(
 
       <div class="other-grid">
         {OTHER_ITEMS.map((item, idx) => (
-          <article
-            class={`other-card reveal ${item.featured ? 'featured' : ''}`}
-            style={`--reveal-delay: ${Math.min(idx * 80, 240)}ms`}
-          >
+          <article class={`other-card reveal ${item.featured ? 'featured' : ''}`}>
             {item.featured && item.image && (
               <a
                 href={item.href}
@@ -258,7 +255,12 @@ const expModalData = Object.fromEntries(
                 style={`--bg-img: url('${item.image}')`}
                 aria-label={`View ${item.title} case study`}
               >
-                <img src={item.image} alt={`${item.title} screenshot`} loading="lazy" />
+                <img
+                  src={item.image}
+                  alt={`${item.title} screenshot`}
+                  loading="lazy"
+                  data-cover={item.href?.match(/^\/projects\/([^/]+)\/$/)?.[1]}
+                />
               </a>
             )}
 
@@ -328,7 +330,7 @@ const expModalData = Object.fromEntries(
           </ul>
         </div>
 
-        <div class="contact-channels reveal" style="--reveal-delay: 80ms">
+        <div class="contact-channels reveal">
           <a href={`mailto:${SITE.email}`} class="channel-card">
             <span class="channel-label">[ EMAIL ]</span>
             <span class="channel-value">{SITE.email} ↗</span>

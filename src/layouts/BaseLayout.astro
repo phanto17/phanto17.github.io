@@ -8,6 +8,8 @@ interface Props {
   activeNav?: 'home' | 'projects' | 'other';
   noindex?: boolean;
   isHome?: boolean;
+  /** Element id the first paint waits for, so page-transition code can find it (cover morph). */
+  expectId?: string;
 }
 
 const {
@@ -16,6 +18,7 @@ const {
   activeNav = 'home',
   noindex = false,
   isHome = false,
+  expectId,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').toString();
@@ -26,6 +29,9 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Page-transition opt-in, inline so it never waits for the stylesheet: when global.css has to
+         be revalidated (cache expired), Chrome can check the opt-in first and skip the transition. -->
+    <style is:inline>@view-transition { navigation: auto; }</style>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -42,10 +48,81 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
+    {expectId && <link rel="expect" href={`#${expectId}`} blocking="render" />}
+
     <script is:inline>
-      try {
-        if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
-      } catch (e) {}
+      (function () {
+        var root = document.documentElement;
+        try {
+          if (localStorage.getItem('bw') === '1') root.classList.add('bw');
+        } catch (e) {}
+
+        // One-time hero entrance: first home-page load in this tab only.
+        try {
+          var path = location.pathname;
+          if ((path === '/' || path === '/index.html') && !sessionStorage.getItem('intro-seen')) {
+            root.classList.add('intro');
+            sessionStorage.setItem('intro-seen', '1');
+            setTimeout(function () { root.classList.remove('intro'); }, 1800);
+          }
+        } catch (e) {}
+
+        // Cover morph (cross-document View Transitions): the clicked home cover and the case-study
+        // stage image share the name "cover" for one navigation, and only while on screen, so
+        // nothing flies in from off-screen. Other navigations keep the plain page crossfade.
+        // Style-dependent reads (matchMedia, rects) happen only inside pageswap/pagereveal.
+        var named = null;
+
+        function prefersReducedMotion() {
+          return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+
+        function slugOf(href) {
+          try {
+            var m = /^\/projects\/([^/]+)\/?$/.exec(new URL(href, location.href).pathname);
+            return m ? m[1] : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function morphElementFor(otherHref) {
+          var here = slugOf(location.href);
+          var other = slugOf(otherHref);
+          if (here && !other) return document.getElementById('stage-active-img');
+          if (!here && other) return document.querySelector('img[data-cover="' + other + '"]');
+          return null;
+        }
+
+        function clearName() {
+          if (named) named.style.viewTransitionName = '';
+          named = null;
+        }
+
+        function nameForMorph(el, transition) {
+          clearName();
+          if (!el || prefersReducedMotion()) return;
+          var r = el.getBoundingClientRect();
+          if (r.width === 0 || r.bottom <= 0 || r.top >= window.innerHeight) return;
+          el.style.viewTransitionName = 'cover';
+          named = el;
+          transition.finished.finally(clearName);
+        }
+
+        window.addEventListener('pageswap', function (e) {
+          if (e.viewTransition && e.activation && e.activation.entry) {
+            nameForMorph(morphElementFor(e.activation.entry.url), e.viewTransition);
+          }
+        });
+
+        window.addEventListener('pagereveal', function (e) {
+          clearName();
+          if (!e.viewTransition) return;
+          root.classList.remove('intro');
+          var from = window.navigation && navigation.activation && navigation.activation.from;
+          if (from) nameForMorph(morphElementFor(from.url), e.viewTransition);
+        });
+      })();
     </script>
   </head>
   <body>
@@ -206,57 +283,80 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
         window.addEventListener('resize', onScrollOrResize, { passive: true });
         updateScrollProgress();
 
-        // 4. Fail-Safe Subtle Scroll Reveal Observer
+        // 4. Fail-safe scroll reveal. Blocks start visible; only below-the-fold ones are hidden (pending)
+        //    and fade up once on entry. Blocks entering together cascade top-to-bottom, left-to-right.
+        //    Reduced motion: same flow, but CSS turns the slide into a plain fade.
         var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
         var checkRemainingReveals = function () {};
-        try {
-          if (reveals.length > 0) {
-            if (!('IntersectionObserver' in window) || reducedMotion) {
-              reveals.forEach(function (el) { el.classList.add('is-visible'); });
-            } else {
-              var revealObserver = new IntersectionObserver(
-                function (entries, obs) {
-                  entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                      entry.target.classList.remove('reveal-pending');
-                      entry.target.classList.add('is-visible');
-                      obs.unobserve(entry.target);
-                    }
-                  });
-                },
-                { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-              );
 
-              checkRemainingReveals = function () {
-                reveals.forEach(function (el) {
-                  if (el.classList.contains('is-visible')) return;
-                  var rect = el.getBoundingClientRect();
-                  if (rect.top < window.innerHeight * 0.98) {
-                    el.classList.remove('reveal-pending');
-                    el.classList.add('is-visible');
-                    revealObserver.unobserve(el);
+        function byScreenOrder(a, b) {
+          var ra = a.getBoundingClientRect();
+          var rb = b.getBoundingClientRect();
+          return Math.round(ra.top - rb.top) || Math.round(ra.left - rb.left);
+        }
+
+        function revealBatch(els) {
+          els.sort(byScreenOrder).forEach(function (el, i) {
+            el.style.setProperty('--reveal-delay', Math.min(i * 70, 210) + 'ms');
+            el.classList.remove('reveal-pending');
+            el.classList.add('reveal-in');
+            el.addEventListener('animationend', function done(ev) {
+              if (ev.target !== el) return;
+              el.classList.remove('reveal-in');
+              el.removeEventListener('animationend', done);
+            });
+          });
+        }
+
+        try {
+          if (reveals.length > 0 && 'IntersectionObserver' in window) {
+            var revealObserver = new IntersectionObserver(
+              function (entries, obs) {
+                var hits = [];
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting && entry.target.classList.contains('reveal-pending')) {
+                    obs.unobserve(entry.target);
+                    hits.push(entry.target);
                   }
                 });
-              };
+                if (hits.length) revealBatch(hits);
+              },
+              { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+            );
 
-              reveals.forEach(function (el) {
-                var rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight * 0.96) {
-                  el.classList.add('is-visible');
-                } else {
-                  el.classList.add('reveal-pending', 'reveal-animate');
-                  revealObserver.observe(el);
-                }
+            // Catch-up for anchor jumps / very fast scrolls that skip past the observer.
+            checkRemainingReveals = function () {
+              var late = reveals.filter(function (el) {
+                return el.classList.contains('reveal-pending') && el.getBoundingClientRect().top < window.innerHeight * 0.98;
               });
+              late.forEach(function (el) { revealObserver.unobserve(el); });
+              if (late.length) revealBatch(late);
+            };
 
-              window.addEventListener('scroll', checkRemainingReveals, { passive: true });
-              window.addEventListener('hashchange', checkRemainingReveals);
+            var introOn = document.documentElement.classList.contains('intro');
+            var firstScreen = [];
+            reveals.forEach(function (el) {
+              if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+                firstScreen.push(el);
+              } else {
+                el.classList.add('reveal-pending');
+                revealObserver.observe(el);
+              }
+            });
+            // On the first home visit, blocks already on screen join the hero's entrance sequence.
+            if (introOn) {
+              firstScreen.sort(byScreenOrder).forEach(function (el, i) {
+                el.setAttribute('data-intro', '');
+                el.style.setProperty('--i', String(5 + i));
+              });
             }
+
+            window.addEventListener('scroll', checkRemainingReveals, { passive: true });
+            window.addEventListener('hashchange', checkRemainingReveals);
           }
         } catch (err) {
           reveals.forEach(function (el) {
-            el.classList.remove('reveal-pending');
-            el.classList.add('is-visible');
+            el.classList.remove('reveal-pending', 'reveal-in');
           });
         }
 
@@ -295,7 +395,8 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
           }
 
           // Cross-page navigation: native View Transitions API when supported, minimalist JS fade fallback otherwise
-          if (!reducedMotion && !supportsCrossDocVT && (url.pathname !== window.location.pathname || !url.hash)) {
+          // (reduced motion keeps the fade; CSS drops the slide).
+          if (!supportsCrossDocVT && (url.pathname !== window.location.pathname || !url.hash)) {
             e.preventDefault();
             document.body.classList.add('is-transitioning');
             setTimeout(function () {

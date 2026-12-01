@@ -39,6 +39,7 @@ const formatRich = (s: string) =>
   title={`${project.title} — Tymoteusz Jaskólski`}
   description={project.tagline}
   activeNav={project.category === 'game' ? 'projects' : 'other'}
+  expectId="stage-active-img"
 >
   <article class="subpage-wrap">
     <div class="container">
@@ -173,7 +174,7 @@ const formatRich = (s: string) =>
           </ul>
         </section>
 
-        <section class="breakdown-card reveal" style="--reveal-delay: 80ms;">
+        <section class="breakdown-card reveal">
           <h3>[ 03 · WHAT I LEARNED ]</h3>
           <ul>
             {project.learned.map((point) => (
@@ -250,14 +251,32 @@ const formatRich = (s: string) =>
         lb.showModal();
       }
 
+      // Dip the stage out, swap the shot, fade back in once it has loaded (fail-safe timeout).
+      var swapTimer = 0;
+      function swapStage(src, alt) {
+        if (!activeImg || activeImg.getAttribute('src') === src) return;
+        clearTimeout(swapTimer);
+        activeImg.classList.add('is-swapping');
+        swapTimer = setTimeout(function () {
+          var shown = false;
+          function show() {
+            if (shown) return;
+            shown = true;
+            activeImg.classList.remove('is-swapping');
+          }
+          activeImg.addEventListener('load', show, { once: true });
+          activeImg.addEventListener('error', show, { once: true });
+          activeImg.src = src;
+          activeImg.alt = alt;
+          setTimeout(show, 450);
+        }, 110);
+      }
+
       thumbs.forEach(function (btn) {
         btn.addEventListener('click', function () {
           thumbs.forEach(function (b) { b.classList.remove('is-active'); });
           btn.classList.add('is-active');
-          if (activeImg) {
-            activeImg.src = btn.getAttribute('data-src') || '';
-            activeImg.alt = btn.getAttribute('data-alt') || '';
-          }
+          swapStage(btn.getAttribute('data-src') || '', btn.getAttribute('data-alt') || '');
           if (activeCap) {
             activeCap.textContent = btn.getAttribute('data-caption') || '';
           }

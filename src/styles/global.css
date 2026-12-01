@@ -19,6 +19,13 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --max-w: 1120px;
   --edge: clamp(16px, 3.5vw, 40px);
+
+  /* Motion: every transition on the site uses these. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* settles softly: entrances, hovers, morphs */
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1); /* tiny overshoot: release after a press */
+  --dur-fast: 110ms; /* press down, small state flips */
+  --dur-base: 200ms; /* hovers, colour changes, dialogs */
+  --dur-slow: 440ms; /* scroll reveals, image zoom, page morph */
 }
 
 *,
@@ -60,17 +67,28 @@ section[id],
   scroll-margin-top: 76px;
 }
 
-/* Native Cross-Document View Transitions & Fallback */
-@view-transition {
-  navigation: auto;
-}
-
+/* Native Cross-Document View Transitions & Fallback
+   (the @view-transition opt-in itself is inline in BaseLayout's <head>) */
 ::view-transition-old(root) {
-  animation: vt-out 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-out var(--dur-base) var(--ease-out) both;
 }
 
 ::view-transition-new(root) {
-  animation: vt-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-in 300ms var(--ease-out) both;
+}
+
+/* Project cover morph: the clicked cover glides into the case-study stage (named by JS in BaseLayout). */
+::view-transition-group(cover) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(cover),
+::view-transition-new(cover) {
+  height: 100%;
+  object-fit: contain;
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
 }
 
 @keyframes vt-out {
@@ -95,6 +113,18 @@ section[id],
   }
 }
 
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .page-transition-bar {
   position: fixed;
   top: 0;
@@ -107,7 +137,7 @@ section[id],
   transform-origin: left center;
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
 }
 
 body.is-transitioning .page-transition-bar {
@@ -116,7 +146,7 @@ body.is-transitioning .page-transition-bar {
 }
 
 main {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
 
 body.is-transitioning main {
@@ -124,41 +154,46 @@ body.is-transitioning main {
   transform: translateY(-6px);
 }
 
-/* Fail-Safe Subtle Scroll Reveal (visible by default; JS opts-in below-the-fold elements) */
+/* Fail-safe scroll reveal: visible by default. JS marks below-the-fold blocks as pending, then plays
+   reveal-in once on entry and removes it, so each card's own hover transitions stay untouched. */
 .reveal.reveal-pending {
   opacity: 0;
-  transform: translateY(10px);
 }
 
-.reveal.reveal-animate {
-  transition:
-    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
+.reveal.reveal-in {
+  animation: reveal-in var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms) backwards;
 }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
+/* One-time hero entrance (first home visit per tab; class set in BaseLayout's head script). */
+html.intro [data-intro] {
+  animation: reveal-in 560ms var(--ease-out) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+
+/* Reduced motion: no movement, zooms or smooth scrolling, but content still fades gently. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  ::view-transition-old(root),
+  ::view-transition-old(root) {
+    animation: fade-out var(--dur-base) var(--ease-out) both;
+  }
   ::view-transition-new(root) {
-    animation: none !important;
+    animation: fade-in 300ms var(--ease-out) both;
   }
-  main {
-    transition: none;
+  body.is-transitioning main {
+    transform: none;
   }
-  .reveal.reveal-pending,
-  .reveal.reveal-animate,
-  .reveal.is-visible {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+  .reveal.reveal-in,
+  html.intro [data-intro] {
+    animation-name: fade-in;
   }
 }
 
@@ -261,7 +296,7 @@ a {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: 100%;
-  transition: transform 0.32s cubic-bezier(0.215, 0.61, 0.355, 1);
+  transition: transform 320ms var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -362,7 +397,7 @@ aside {
 .nav-links a {
   position: relative;
   padding-block: 4px;
-  transition: color 0.2s;
+  transition: color var(--dur-base) var(--ease-out);
 }
 
 .nav-links a:hover,
@@ -370,7 +405,8 @@ aside {
   color: var(--text);
 }
 
-.nav-links a[aria-current='page']::after {
+/* Active-section underline grows in from the left as the scroll-spy moves; no layout shift. */
+.nav-links a[data-nav-section]::after {
   content: '';
   position: absolute;
   left: 0;
@@ -378,6 +414,13 @@ aside {
   bottom: -2px;
   height: 2px;
   background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out);
+}
+
+.nav-links a[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
 .nav-cv-btn {
@@ -389,7 +432,10 @@ aside {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .nav-cv-btn:hover {
@@ -455,7 +501,10 @@ aside {
   background: var(--surface-elevated);
   color: var(--text);
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .btn:hover {
@@ -463,8 +512,47 @@ aside {
   background: #282623;
 }
 
-.btn:active {
-  transform: translateY(1px);
+/* Press feedback: quick squash on press, springy release (the release uses the base rule's ease-back). */
+.btn,
+.nav-cv-btn,
+.toggle-btn,
+.dialog-close,
+.channel-card,
+.contact-cv-banner,
+.contact-links-list a,
+.thumb-btn,
+.gallery-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active,
+  .nav-cv-btn:active,
+  .toggle-btn:active,
+  .dialog-close:active {
+    transform: scale(0.96);
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .channel-card:active,
+  .contact-cv-banner:active,
+  .contact-links-list a:active,
+  .gallery-item:active,
+  .thumb-btn:active {
+    transform: scale(0.985);
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active,
+  .nav-cv-btn:active,
+  .toggle-btn:active,
+  .dialog-close:active {
+    filter: brightness(0.85);
+  }
 }
 
 .btn-primary {
@@ -627,7 +715,10 @@ aside {
   background: rgba(255, 255, 255, 0.02);
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .contact-links-list a:hover {
@@ -659,7 +750,7 @@ aside {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.1rem;
-  transition: border-color 0.2s;
+  transition: border-color var(--dur-base) var(--ease-out), transform 260ms var(--ease-out);
 }
 
 .exp-card:hover {
@@ -748,7 +839,7 @@ aside {
   align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.2s, transform 0.2s;
+  transition: border-color var(--dur-base) var(--ease-out), transform 260ms var(--ease-out);
 }
 
 .project-row:hover {
@@ -789,12 +880,7 @@ aside {
   object-fit: contain;
   object-position: center;
   display: block;
-  transition: transform 0.35s ease;
-}
-
-.project-row:hover .project-media-link img,
-.other-card.featured:hover .other-featured-media img {
-  transform: scale(1.025);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .tape-badge {
@@ -905,11 +991,29 @@ aside {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.9rem;
-  transition: border-color 0.2s;
+  transition: border-color var(--dur-base) var(--ease-out), transform 260ms var(--ease-out);
 }
 
 .other-card:hover {
   border-color: var(--border-strong);
+}
+
+/* Card lift + cover zoom: only for real pointers (no sticky hover on touch) and only when motion is welcome. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .exp-card:hover,
+  .project-row:hover,
+  .other-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .channel-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-row:hover .project-media-link img,
+  .other-card.featured:hover .other-featured-media img {
+    transform: scale(1.03);
+  }
 }
 
 .other-card.featured {
@@ -1020,13 +1124,15 @@ aside {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.45rem;
-  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .channel-card:hover {
   border-color: var(--brand);
   background: var(--surface-elevated);
-  transform: translateY(-2px);
 }
 
 .channel-label {
@@ -1059,7 +1165,10 @@ aside {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .contact-cv-banner:hover {
@@ -1115,6 +1224,12 @@ aside {
   object-fit: contain;
   object-position: center;
   display: block;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Thumbnail switch: the stage dips out, swaps, and fades back in once the new shot has loaded. */
+.stage-main img.is-swapping {
+  opacity: 0;
 }
 
 .stage-caption {
@@ -1147,7 +1262,10 @@ aside {
   cursor: pointer;
   overflow: hidden;
   opacity: 0.62;
-  transition: opacity 0.2s, border-color 0.2s;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .thumb-btn.is-active,
@@ -1305,6 +1423,11 @@ aside {
   padding: 0;
   text-align: left;
   color: inherit;
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-back);
+}
+
+.gallery-item:hover {
+  border-color: var(--border-strong);
 }
 
 .gallery-item img {
@@ -1353,6 +1476,31 @@ dialog.crt-dialog {
   border: 1px solid var(--border-strong);
   padding: 0;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  /* Closing: quick fade + settle down (browsers without allow-discrete just close instantly). */
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+dialog.crt-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform 280ms var(--ease-out),
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
+}
+
+@starting-style {
+  dialog.crt-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
 }
 
 dialog.crt-dialog.lightbox-dialog {
@@ -1361,8 +1509,39 @@ dialog.crt-dialog.lightbox-dialog {
 }
 
 dialog.crt-dialog::backdrop {
+  background: rgba(8, 8, 8, 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 150ms var(--ease-out),
+    backdrop-filter 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+dialog.crt-dialog[open]::backdrop {
   background: rgba(8, 8, 8, 0.82);
   backdrop-filter: blur(4px);
+  transition-duration: 240ms;
+}
+
+@starting-style {
+  dialog.crt-dialog[open]::backdrop {
+    background: rgba(8, 8, 8, 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.crt-dialog,
+  dialog.crt-dialog[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    dialog.crt-dialog[open] {
+      transform: none;
+    }
+  }
 }
 
 .dialog-head {
@@ -1392,6 +1571,10 @@ dialog.crt-dialog::backdrop {
   font-size: 0.78rem;
   padding: 0.3rem 0.6rem;
   cursor: pointer;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .dialog-close:hover {
@@ -1491,6 +1674,10 @@ dialog.crt-dialog::backdrop {
   font-size: 0.74rem;
   padding: 0.25rem 0.55rem;
   cursor: pointer;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-back);
 }
 
 .toggle-btn:hover {
@@ -1588,11 +1775,11 @@ dialog.crt-dialog::backdrop {
   }
 
   .reveal.reveal-pending,
-  .reveal.reveal-animate,
-  .reveal.is-visible {
+  .reveal.reveal-in,
+  html.intro [data-intro] {
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
+    animation: none !important;
   }
 
   html,
