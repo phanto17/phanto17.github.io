@@ -43,12 +43,9 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
     <meta name="twitter:description" content={description} />
 
     <script is:inline>
-      (function () {
-        document.documentElement.classList.add('js-ready');
-        try {
-          if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
-        } catch (e) {}
-      })();
+      try {
+        if (localStorage.getItem('bw') === '1') document.documentElement.classList.add('bw');
+      } catch (e) {}
     </script>
   </head>
   <body>
@@ -144,7 +141,43 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
         updateClock();
         setInterval(updateClock, 1000);
 
-        // 3. Pinned Scroll Percentage (0% -> 100%)
+        var isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
+        var navSectionLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav-section]'));
+        var sectionIds = ['about', 'experience', 'projects', 'other', 'contact'];
+        var sections = isHomePage
+          ? sectionIds.map(function (id) { return document.getElementById(id); }).filter(Boolean)
+          : [];
+        var navLockUntil = 0;
+
+        function setActiveNav(sectionId) {
+          navSectionLinks.forEach(function (a) {
+            if (a.getAttribute('data-nav-section') === sectionId) {
+              a.setAttribute('aria-current', 'page');
+            } else {
+              a.removeAttribute('aria-current');
+            }
+          });
+        }
+
+        function syncActiveSection(scrollTop, maxScroll) {
+          if (!isHomePage || sections.length === 0) return;
+          if (Date.now() < navLockUntil) return;
+
+          if (maxScroll > 0 && scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+            setActiveNav('contact');
+            return;
+          }
+
+          var current = sections[0].id;
+          for (var i = 0; i < sections.length; i++) {
+            if (sections[i].getBoundingClientRect().top <= 140) {
+              current = sections[i].id;
+            }
+          }
+          setActiveNav(current);
+        }
+
+        // 3. Pinned Scroll Percentage (0% -> 100%) + Active Section Scroll-Spy
         var ticking = false;
         function updateScrollProgress() {
           ticking = false;
@@ -160,6 +193,8 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
             labelEl.style.transform = 'translateY(-' + pct.toFixed(2) + '%)';
             labelEl.textContent = rounded + '%';
           }
+
+          syncActiveSection(scrollTop, maxScroll);
         }
         function onScrollOrResize() {
           if (!ticking) {
@@ -171,73 +206,62 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
         window.addEventListener('resize', onScrollOrResize, { passive: true });
         updateScrollProgress();
 
-        // 4. Fade-In Scroll Reveal Observer
+        // 4. Fail-Safe Subtle Scroll Reveal Observer
         var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-        if (reveals.length > 0) {
-          if (!('IntersectionObserver' in window) || reducedMotion) {
-            reveals.forEach(function (el) { el.classList.add('is-visible'); });
-          } else {
-            var revealObserver = new IntersectionObserver(
-              function (entries, obs) {
-                entries.forEach(function (entry) {
-                  if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    obs.unobserve(entry.target);
+        var checkRemainingReveals = function () {};
+        try {
+          if (reveals.length > 0) {
+            if (!('IntersectionObserver' in window) || reducedMotion) {
+              reveals.forEach(function (el) { el.classList.add('is-visible'); });
+            } else {
+              var revealObserver = new IntersectionObserver(
+                function (entries, obs) {
+                  entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                      entry.target.classList.remove('reveal-pending');
+                      entry.target.classList.add('is-visible');
+                      obs.unobserve(entry.target);
+                    }
+                  });
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+              );
+
+              checkRemainingReveals = function () {
+                reveals.forEach(function (el) {
+                  if (el.classList.contains('is-visible')) return;
+                  var rect = el.getBoundingClientRect();
+                  if (rect.top < window.innerHeight * 0.98) {
+                    el.classList.remove('reveal-pending');
+                    el.classList.add('is-visible');
+                    revealObserver.unobserve(el);
                   }
                 });
-              },
-              { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
-            );
-            var revealAllVisible = function () {
+              };
+
               reveals.forEach(function (el) {
-                if (el.classList.contains('is-visible')) return;
                 var rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight * 1.05) {
+                if (rect.top < window.innerHeight * 0.96) {
                   el.classList.add('is-visible');
-                  revealObserver.unobserve(el);
+                } else {
+                  el.classList.add('reveal-pending', 'reveal-animate');
+                  revealObserver.observe(el);
                 }
               });
-            };
-            revealAllVisible();
-            reveals.forEach(function (el) {
-              if (!el.classList.contains('is-visible')) revealObserver.observe(el);
-            });
-            window.addEventListener('scroll', revealAllVisible, { passive: true });
-            window.addEventListener('hashchange', revealAllVisible);
-          }
-        }
 
-        // 5. Smooth Anchor Scrolling & Active Section Tracking
-        var isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
-        var navSectionLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav-section]'));
-
-        function setActiveNav(sectionId) {
-          navSectionLinks.forEach(function (a) {
-            if (a.getAttribute('data-nav-section') === sectionId) {
-              a.setAttribute('aria-current', 'page');
-            } else {
-              a.removeAttribute('aria-current');
+              window.addEventListener('scroll', checkRemainingReveals, { passive: true });
+              window.addEventListener('hashchange', checkRemainingReveals);
             }
+          }
+        } catch (err) {
+          reveals.forEach(function (el) {
+            el.classList.remove('reveal-pending');
+            el.classList.add('is-visible');
           });
         }
 
-        if (isHomePage && 'IntersectionObserver' in window) {
-          var sections = ['about', 'experience', 'projects', 'other', 'contact']
-            .map(function (id) { return document.getElementById(id); })
-            .filter(Boolean);
-
-          var navObserver = new IntersectionObserver(
-            function (entries) {
-              entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                  setActiveNav(entry.target.id);
-                }
-              });
-            },
-            { rootMargin: '-25% 0px -60% 0px', threshold: 0 }
-          );
-          sections.forEach(function (sec) { navObserver.observe(sec); });
-        }
+        // 5. Smooth Anchor Scrolling & Seamless Page Transitions (View Transitions API + Fallback)
+        var supportsCrossDocVT = 'onpagereveal' in window;
 
         document.addEventListener('click', function (e) {
           var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
@@ -261,26 +285,30 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
             var targetEl = document.getElementById(url.hash.slice(1));
             if (targetEl) {
               e.preventDefault();
+              navLockUntil = Date.now() + 750;
+              setActiveNav(targetEl.id);
               targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
               if (history.replaceState) history.replaceState(null, '', url.hash);
-              setActiveNav(targetEl.id);
+              setTimeout(checkRemainingReveals, 320);
               return;
             }
           }
 
-          // Smooth minimalist transition when navigating to another internal page (e.g., project subpages)
-          if (!reducedMotion && (url.pathname !== window.location.pathname || !url.hash)) {
+          // Cross-page navigation: native View Transitions API when supported, minimalist JS fade fallback otherwise
+          if (!reducedMotion && !supportsCrossDocVT && (url.pathname !== window.location.pathname || !url.hash)) {
             e.preventDefault();
             document.body.classList.add('is-transitioning');
             setTimeout(function () {
               window.location.href = url.href;
-            }, 240);
+            }, 220);
           }
         });
 
         window.addEventListener('pageshow', function () {
           document.body.classList.remove('is-transitioning');
+          navLockUntil = 0;
           updateScrollProgress();
+          checkRemainingReveals();
         });
       })();
     </script>

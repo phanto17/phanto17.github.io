@@ -42,14 +42,14 @@ const formatRich = (s: string) =>
 >
   <article class="subpage-wrap">
     <div class="container">
-      <div class="breadcrumb reveal">
+      <div class="breadcrumb">
         <a href={project.category === 'game' ? '/#projects' : '/#other'} class="vhs-link">
           ← Back to {project.category === 'game' ? 'Projects' : 'Other & Tools'}
         </a>
         <span>{project.tapeCode} // {project.status}</span>
       </div>
 
-      <header class="reveal" style="margin-bottom: 1.5rem; --reveal-delay: 40ms;">
+      <header style="margin-bottom: 1.5rem;">
         <div class="section-label"><strong>[ {project.tapeCode} · CASE STUDY ]</strong></div>
         <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.8vw, 2.8rem); margin-top: 0.35rem;">
           {project.title}
@@ -60,7 +60,7 @@ const formatRich = (s: string) =>
       </header>
 
       <!-- Top Grid: Left = Media Stage, Right = Quick Facts -->
-      <div class="subpage-top-grid reveal" style="--reveal-delay: 90ms;">
+      <div class="subpage-top-grid">
         <div class="gameplay-stage">
           <div class="stage-main" id="stage-open-lightbox" role="button" tabindex="0" aria-label="Open full-size screenshot">
             <img id="stage-active-img" src={mediaList[0].src} alt={mediaList[0].alt} />
@@ -129,7 +129,7 @@ const formatRich = (s: string) =>
       </div>
 
       <!-- Centered Primary Action Button -->
-      <div class="subpage-cta-bar reveal">
+      <div class="subpage-cta-bar">
         {project.itchUrl && (
           <a href={project.itchUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             Play on itch.io ↗

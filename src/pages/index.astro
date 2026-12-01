@@ -34,10 +34,10 @@ const expModalData = Object.fromEntries(
 ---
 
 <BaseLayout activeNav="home" isHome={true}>
-  <!-- 1. HERO / ABOUT ME -->
+  <!-- 1. HERO / ABOUT ME (Above-the-fold: immediately visible) -->
   <section class="hero" id="about">
     <div class="container hero-grid">
-      <div class="reveal">
+      <div>
         <div class="hero-kicker">
           <span>[ 01 · ABOUT ME ]</span>
           <span>// {SITE.title}</span>
@@ -65,7 +65,7 @@ const expModalData = Object.fromEntries(
       </div>
 
       <!-- Top-right quick contact & Download CV box -->
-      <aside class="contact-box reveal" style="--reveal-delay: 90ms" aria-label="Contact links and resume download">
+      <aside class="contact-box" aria-label="Contact links and resume download">
         <h2 class="contact-box-title">[ DIRECT CONTACT &amp; CV ]</h2>
         <ul class="contact-links-list">
           <li>
@@ -172,7 +172,7 @@ const expModalData = Object.fromEntries(
 
       <div class="projects-stack">
         {HOME_PROJECTS.map((project, idx) => (
-          <article class="project-row reveal" style={`--reveal-delay: ${Math.min(idx * 65, 220)}ms`}>
+          <article class="project-row reveal" style={`--reveal-delay: ${Math.min(idx * 80, 240)}ms`}>
             <a
               href={`/projects/${project.slug}/`}
               class="project-media-link"
@@ -249,7 +249,7 @@ const expModalData = Object.fromEntries(
         {OTHER_ITEMS.map((item, idx) => (
           <article
             class={`other-card reveal ${item.featured ? 'featured' : ''}`}
-            style={`--reveal-delay: ${Math.min(idx * 65, 220)}ms`}
+            style={`--reveal-delay: ${Math.min(idx * 80, 240)}ms`}
           >
             {item.featured && item.image && (
               <a
