@@ -407,8 +407,13 @@ export const PROJECTS: ProjectEntry[] = [
     testMetric: '112 commits · 5 releases · 499 downloads · 105 test files',
     githubUrl: 'https://github.com/phanto17/eternity-keeper',
     releasesUrl: 'https://github.com/phanto17/eternity-keeper/releases',
-    coverImage: '/images/eternity-keeper/inventory.png',
+    coverImage: '/images/eternity-keeper/cover.png',
     screenshots: [
+      {
+        src: '/images/eternity-keeper/cover.png',
+        alt: 'Eternity Keeper banner featuring the soul-portal emblem and styled title',
+        caption: 'Eternity Keeper v1.2.0 — Pillars of Eternity save editor and character porter.',
+      },
       {
         src: '/images/eternity-keeper/inventory.png',
         alt: 'Eternity Keeper Inventory tab showing party equipment and shared stash',

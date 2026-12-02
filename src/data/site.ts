@@ -140,7 +140,7 @@ export const OTHER_ITEMS: OtherEntry[] = [
       'Took over an abandoned community Java tool (v0.21a) and drove a full reliability overhaul to v1.2.0: 112 commits, 5 releases, 499 downloads, save model refactor, atomic file writes, undo/redo, and save diffing.',
     tags: ['Java', 'Legacy Refactor', 'Serialization', '499 Downloads', '105 Test Files'],
     featured: true,
-    image: '/images/eternity-keeper/inventory.png',
+    image: '/images/eternity-keeper/cover.png',
     href: '/projects/eternity-keeper/',
     ctaLabel: 'Read Technical Case Study',
   },
