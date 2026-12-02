@@ -225,23 +225,21 @@ export const PROJECTS: ProjectEntry[] = [
       '110 EditMode + 50 PlayMode tests covering combat, relics, hazards, saves & collisions',
     ],
     overview:
-      'Read the telegraph, dodge through the blow, and turn it into a critical riposte. Swear an Expedition that retries from your latest checkpoint or an Iron Oath that ends at your first death, then descend through the Ash Gate and the Drowned Vault — relics from Cinder Shrines, chests, spike traps and explosive barrels on two seeded floors — before breaking Cinderclaw’s seal in the Crucible and escaping the keep.',
+      'Read the telegraph, dodge through the blow, and turn it into a critical riposte. Choose an Expedition (retry from checkpoints) or an Iron Oath (one life), descend through two seeded floors of relics, shrines, chests and traps, then break Cinderclaw’s seal in the Crucible and escape the keep.',
     contribution: [
-      'Built the data-driven `WeaponData`, `EnemyDefinition` and `RelicData` ScriptableObject architecture over a pure-C# enemy state machine (Idle, Patrol, Chase, Attack, Flee).',
-      'Implemented seeded room stitching for Floors 1–2 and wrote an automated 300-seed flood-fill fairness verifier guaranteeing keys and exits are never stranded.',
-      'Implemented the combat loop — telegraphed swings, i-frame dodge, riposte criticals, hit-stop and knockback — with Keyboard & Mouse and full Gamepad bindings.',
-      'Added the 1.0 roguelite layer: six relics, Blood Pact shrines, chests, spike traps, chainable explosive barrels, three new enemy archetypes and Cinderclaw’s enraged second phase.',
-      'Built the fog-of-war minimap, relic bar and run statistics, plus an original two-theme score synthesised in code with combat layers.',
-      'Maintained 110 EditMode + 50 PlayMode tests verifying combat, i-frame windows, relics, hazards, oath checkpoints, wall collisions and save persistence.',
+      'Built the data-driven `WeaponData`, `EnemyDefinition` and `RelicData` ScriptableObject architecture over a pure-C# enemy state machine.',
+      'Implemented seeded room stitching for Floors 1–2 with an automated 300-seed flood-fill verifier guaranteeing keys and exits are never stranded.',
+      'Implemented the combat loop — telegraphed swings, i-frame dodge, riposte criticals, hit-stop and knockback — for Keyboard & Mouse and Gamepad.',
+      'Added the 1.0 roguelite layer: six relics, Blood Pact shrines, chests, spike traps, explosive barrels, three new enemies, Cinderclaw’s enrage phase, a fog-of-war minimap and run statistics.',
+      'Maintained 110 EditMode + 50 PlayMode tests covering combat, relics, hazards, oath checkpoints, collisions and saves.',
     ],
     proudOf: [
       'Catching impossible dungeon layouts automatically via the 300-seed flood-fill verifier before any WebGL build goes out.',
-      'Turning defence into offence: evading a hit opens a 2.5 s riposte window, so every dodge is also an attack decision.',
-      'Cinderclaw is data, not code: the boss runs on the same attacker and state machine as a slime, with its enrage phase layered on top.',
+      'Evading a hit opens a 2.5 s riposte window, so every dodge is also an attack decision.',
+      'Cinderclaw is data, not code: the same attacker and state machine as a slime, with an enrage layer.',
     ],
     learned: [
-      'Separating enemy decision-making into a pure-C# state brain makes AI behavior trivial to unit-test without scene setup.',
-      'Keeping rules in pure models (HealthPool, SpikeTrapModel, MinimapModel) behind thin MonoBehaviours let the 1.0 features arrive with fast EditMode tests.',
+      'Keeping AI and rules in pure C# (the enemy state brain, HealthPool, SpikeTrapModel) behind thin MonoBehaviours makes them testable without scenes.',
       'Telegraphed attacks and crisp i-frame feedback make 2D top-down combat feel fair even on browser WebGL framerates.',
     ],
     aiDisclosure:
