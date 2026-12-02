@@ -1,7 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, EXPERIENCE, OTHER_ITEMS } from '../data/site';
+import { Image, getImage } from 'astro:assets';
 import { HOME_PROJECTS } from '../data/projects';
+import { asset } from '../data/images';
+
+// Small blurred backdrop behind each cover (CSS --bg-img).
+const backdropUrl = async (path: string) => (await getImage({ src: asset(path), width: 480 })).src;
+const projectBackdrops = await Promise.all(HOME_PROJECTS.map((p) => backdropUrl(p.coverImage)));
+const otherBackdrops = await Promise.all(
+  OTHER_ITEMS.map((item) => (item.featured && item.image ? backdropUrl(item.image) : undefined))
+);
 
 const otherModalData = Object.fromEntries(
   OTHER_ITEMS.filter((item) => item.modalDetails).map((item) => [
@@ -49,13 +58,17 @@ const expModalData = Object.fromEntries(
           {SITE.heroPitch}
         </p>
 
-        <div class="hero-jam-highlight" data-intro style="--i: 3">
-          <span>★</span>
-          <span>
-            <strong>{SITE.jamBadge}</strong> —{' '}
-            <a href={SITE.jamProjectHref}>See Jam Entry →</a>
+        <a class="hero-jam-highlight" href={SITE.jamProjectHref} data-intro style="--i: 3">
+          <span class="jam-flag" aria-hidden="true">
+            <span class="jam-star">★</span>
+            <span>Game Jam<br />2026</span>
           </span>
-        </div>
+          <span class="jam-body">
+            <strong class="jam-title">Official Unity Game Jam 2026</strong>
+            <span class="jam-sub">Participant · theme “Lucky Number” · solo entry: Please Take a Number</span>
+          </span>
+          <span class="jam-cta">See Jam Entry <span class="jam-arrow" aria-hidden="true">→</span></span>
+        </a>
 
         <ul class="tag-list hero-meta-strip" aria-label="Core technical stack" data-intro style="--i: 4">
           {SITE.coreSkills.map((skill, idx) => (
@@ -176,10 +189,17 @@ const expModalData = Object.fromEntries(
             <a
               href={`/projects/${project.slug}/`}
               class="project-media-link"
-              style={`--bg-img: url('${project.coverImage}')`}
+              style={`--bg-img: url('${projectBackdrops[idx]}')`}
               aria-label={`Inspect ${project.title} breakdown`}
             >
-              <img src={project.coverImage} alt={`${project.title} gameplay cover`} loading="lazy" data-cover={project.slug} />
+              <Image
+                src={asset(project.coverImage)}
+                alt={`${project.title} gameplay cover`}
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 860px) 100vw, 480px"
+                loading="lazy"
+                data-cover={project.slug}
+              />
               <span class="tape-badge">{project.tapeCode}</span>
               <span class="platform-badge">{project.platform}</span>
             </a>
@@ -252,12 +272,14 @@ const expModalData = Object.fromEntries(
               <a
                 href={item.href}
                 class="other-featured-media"
-                style={`--bg-img: url('${item.image}')`}
+                style={`--bg-img: url('${otherBackdrops[idx]}')`}
                 aria-label={`View ${item.title} case study`}
               >
-                <img
-                  src={item.image}
+                <Image
+                  src={asset(item.image)}
                   alt={`${item.title} screenshot`}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 860px) 100vw, 560px"
                   loading="lazy"
                   data-cover={item.href?.match(/^\/projects\/([^/]+)\/$/)?.[1]}
                 />
@@ -320,7 +342,7 @@ const expModalData = Object.fromEntries(
             <h3>Let’s build reliable, great-feeling gameplay systems together.</h3>
             <p>
               I am looking for Junior Gameplay Programmer or Unity / C# Developer opportunities (remote or in Poznań).
-              Happy to walk through any repository, test suite, or WebGL prototype on a call.
+              I am open to new opportunities.
             </p>
           </div>
           <ul class="contact-meta-list">

@@ -615,12 +615,18 @@ aside {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--font-pixel);
-  font-size: 0.82rem;
-  color: var(--brand-text);
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--label);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 0.85rem;
+}
+
+/* Same treatment as the .section-label of the later sections. */
+.hero-kicker span:first-child {
+  color: var(--brand-text);
+  font-weight: 600;
 }
 
 .hero-name {
@@ -644,23 +650,134 @@ aside {
   font-weight: 600;
 }
 
+/* Jam highlight: the one "award ticket" in the hero. Solid cobalt flag, title, call to action;
+   the whole ticket is the link. */
 .hero-jam-highlight {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
   margin-bottom: 1.15rem;
-  padding: 0.5rem 0.85rem;
   background: var(--brand-soft);
   border: 1px solid var(--brand);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  box-shadow: 4px 4px 0 var(--brand);
   color: var(--text);
+  text-decoration: none;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 
-.hero-jam-highlight a {
+.hero-jam-highlight:hover,
+.hero-jam-highlight:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.hero-jam-highlight:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--brand);
+  transition-duration: var(--dur-fast);
+}
+
+.jam-flag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--brand);
+  color: #fcf8ef;
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.jam-star {
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.jam-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0.95rem;
+}
+
+.jam-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.jam-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.jam-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border-left: 1px solid var(--brand);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--brand-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.jam-arrow {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.hero-jam-highlight:hover .jam-arrow,
+.hero-jam-highlight:focus-visible .jam-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 560px) {
+  .hero-jam-highlight {
+    flex-wrap: wrap;
+  }
+
+  .jam-cta {
+    flex-basis: 100%;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-left: none;
+    border-top: 1px solid var(--brand);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-jam-highlight,
+  .jam-arrow {
+    transition: none;
+  }
+
+  .hero-jam-highlight:hover,
+  .hero-jam-highlight:focus-visible,
+  .hero-jam-highlight:active {
+    transform: none;
+  }
 }
 
 .hero-meta-strip {

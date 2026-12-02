@@ -1,6 +1,8 @@
 ---
 import { SITE, EXPERIENCE, OTHER_ITEMS } from '../data/site';
+import { Image } from 'astro:assets';
 import { HOME_PROJECTS, PROJECTS, type Screenshot } from '../data/projects';
+import { asset } from '../data/images';
 
 const LIVE = 'https://phanto17.github.io';
 
@@ -437,7 +439,7 @@ const projectPages = PROJECTS.map((project) => {
               ))}
             </dl>
           </div>
-          {cover && <img class="cover" src={cover.src} alt={cover.alt} />}
+          {cover && <Image class="cover" src={asset(cover.src)} alt={cover.alt} width={700} loading="eager" />}
         </header>
 
         <div class="case-top">
@@ -492,7 +494,7 @@ const projectPages = PROJECTS.map((project) => {
           <div class="gallery">
             {gallery.map((s) => (
               <figure>
-                <img src={s.src} alt={s.alt} />
+                <Image src={asset(s.src)} alt={s.alt} width={800} loading="eager" />
                 <figcaption>{s.caption}</figcaption>
               </figure>
             ))}

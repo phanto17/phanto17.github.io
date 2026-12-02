@@ -49,7 +49,7 @@ export const SITE = {
     'Portfolio of Tymoteusz Jaskólski — Junior Gameplay Programmer specializing in Unity 6, C# / .NET, data-driven gameplay systems, and automated testing.',
   location: 'Poznań, Poland',
   education: 'Collegium Da Vinci — Game Development (BSc, 2024–Present)',
-  languages: 'Polish (Native C2) · English (Advanced C1)',
+  languages: 'Polish (Native C2) · English (B2/C1)',
   email: 'tmtjsk@gmail.com',
   githubUrl: 'https://github.com/phanto17',
   itchUrl: 'https://phanto-official.itch.io/',

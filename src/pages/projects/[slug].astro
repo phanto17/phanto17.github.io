@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image, getImage } from 'astro:assets';
 import { PROJECTS, type ProjectEntry } from '../../data/projects';
+import { asset } from '../../data/images';
 
 export function getStaticPaths() {
   return PROJECTS.map((project, index) => ({
@@ -28,6 +30,17 @@ const mediaList =
           caption: `${project.title} — verified Unity VR component & ScriptableObject data flow.`,
         },
       ];
+// Stage shots are swapped by script, so each needs one plain URL (no srcset); the lightbox gets the
+// full-size file.
+const STAGE_WIDTH = 1280;
+const media = await Promise.all(
+  mediaList.map(async (shot) => {
+    const file = asset(shot.src);
+    const stage = await getImage({ src: file, width: Math.min(STAGE_WIDTH, file.width) });
+    const full = await getImage({ src: file });
+    return { ...shot, file, stageSrc: stage.src, fullSrc: full.src };
+  })
+);
 const formatRich = (s: string) =>
   s
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -64,7 +77,14 @@ const formatRich = (s: string) =>
       <div class="subpage-top-grid">
         <div class="gameplay-stage">
           <div class="stage-main" id="stage-open-lightbox" role="button" tabindex="0" aria-label="Open full-size screenshot">
-            <img id="stage-active-img" src={mediaList[0].src} alt={mediaList[0].alt} />
+            <Image
+              id="stage-active-img"
+              src={media[0].file}
+              width={Math.min(STAGE_WIDTH, media[0].file.width)}
+              alt={media[0].alt}
+              loading="eager"
+              data-full={media[0].fullSrc}
+            />
           </div>
           <div class="stage-caption">
             <span id="stage-active-caption">{mediaList[0].caption}</span>
@@ -72,16 +92,17 @@ const formatRich = (s: string) =>
           </div>
           {mediaList.length > 1 && (
             <div class="stage-thumbs" role="tablist" aria-label="Project screenshots">
-              {mediaList.map((shot, idx) => (
+              {media.map((shot, idx) => (
                 <button
                   type="button"
                   class={`thumb-btn ${idx === 0 ? 'is-active' : ''}`}
-                  data-src={shot.src}
+                  data-src={shot.stageSrc}
+                  data-full={shot.fullSrc}
                   data-alt={shot.alt}
                   data-caption={shot.caption}
                   aria-label={`View screenshot ${idx + 1}`}
                 >
-                  <img src={shot.src} alt="" loading="lazy" />
+                  <Image src={shot.file} alt="" width={240} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -187,16 +208,22 @@ const formatRich = (s: string) =>
           <section class="breakdown-card full reveal">
             <h3>[ 04 · VISUALS &amp; EXAMPLES ]</h3>
             <div class="gallery-grid">
-              {mediaList.map((shot) => (
+              {media.map((shot) => (
                 <button
                   type="button"
                   class="gallery-item"
-                  data-lightbox-src={shot.src}
+                  data-lightbox-src={shot.fullSrc}
                   data-lightbox-alt={shot.alt}
                   data-lightbox-cap={shot.caption}
                 >
                   <figure style="margin: 0;">
-                    <img src={shot.src} alt={shot.alt} loading="lazy" />
+                    <Image
+                      src={shot.file}
+                      alt={shot.alt}
+                      widths={[400, 800]}
+                      sizes="(max-width: 700px) 100vw, 400px"
+                      loading="lazy"
+                    />
                     <figcaption>{shot.caption}</figcaption>
                   </figure>
                 </button>
@@ -253,7 +280,7 @@ const formatRich = (s: string) =>
 
       // Dip the stage out, swap the shot, fade back in once it has loaded (fail-safe timeout).
       var swapTimer = 0;
-      function swapStage(src, alt) {
+      function swapStage(src, alt, full) {
         if (!activeImg || activeImg.getAttribute('src') === src) return;
         clearTimeout(swapTimer);
         activeImg.classList.add('is-swapping');
@@ -267,6 +294,7 @@ const formatRich = (s: string) =>
           activeImg.addEventListener('load', show, { once: true });
           activeImg.addEventListener('error', show, { once: true });
           activeImg.src = src;
+          activeImg.setAttribute('data-full', full || src);
           activeImg.alt = alt;
           setTimeout(show, 450);
         }, 110);
@@ -276,7 +304,11 @@ const formatRich = (s: string) =>
         btn.addEventListener('click', function () {
           thumbs.forEach(function (b) { b.classList.remove('is-active'); });
           btn.classList.add('is-active');
-          swapStage(btn.getAttribute('data-src') || '', btn.getAttribute('data-alt') || '');
+          swapStage(
+            btn.getAttribute('data-src') || '',
+            btn.getAttribute('data-alt') || '',
+            btn.getAttribute('data-full') || ''
+          );
           if (activeCap) {
             activeCap.textContent = btn.getAttribute('data-caption') || '';
           }
@@ -285,12 +317,12 @@ const formatRich = (s: string) =>
 
       if (openStage && activeImg) {
         openStage.addEventListener('click', function () {
-          openLightbox(activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
+          openLightbox(activeImg.getAttribute('data-full') || activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
         });
         openStage.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            openLightbox(activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
+            openLightbox(activeImg.getAttribute('data-full') || activeImg.src, activeImg.alt, activeCap ? activeCap.textContent : '');
           }
         });
       }

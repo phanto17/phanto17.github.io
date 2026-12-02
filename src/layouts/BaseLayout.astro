@@ -1,5 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
 import { SITE } from '../data/site';
+import { asset } from '../data/images';
 import '../styles/global.css';
 
 interface Props {
@@ -21,6 +23,8 @@ const {
   expectId,
 } = Astro.props;
 
+const ogImage = await getImage({ src: asset('/images/barrowlight/cover.png'), width: 1200, format: 'png' });
+const ogImageUrl = new URL(ogImage.src, 'https://phanto17.github.io').toString();
 const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').toString();
 ---
 
@@ -42,7 +46,7 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://phanto17.github.io').t
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content="https://phanto17.github.io/images/barrowlight/cover.png" />
+    <meta property="og:image" content={ogImageUrl} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
